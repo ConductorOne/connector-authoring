@@ -16,7 +16,7 @@ const execFileAsync = promisify(execFile)
 const RUN = "evals/runner/run.ts"
 const BUNDLE = "evals/skills-bundle/bundle.json"
 const SKILLS = ["author-in-app-connector", "read-authoring-contract", "write-connector-source", "build-and-test", "deploy-and-activate", "design-access-model", "source-openapi-spec", "verify-connector-output", "update-and-rollback", "diagnose-authoring-failure"]
-const VERSION = "0.13.0"
+const VERSION = "0.13.1"
 
 function readBundle(): {version: string; skills: {name: string; version: string; path: string; sha256: string}[]} {
   return JSON.parse(readFileSync(BUNDLE, "utf8")) as {version: string; skills: {name: string; version: string; path: string; sha256: string}[]}
@@ -223,6 +223,13 @@ const SKILL_LITERALS: Record<string, string[]> = {
     "Do not cite the 4 MiB recording cap",
     "Parking with evidence",
     "authority ladder",
+    "STOP if no machine-readable spec exists",
+    "Do not write a spec from docs, SDKs, or memory",
+    "authoritative source specs by filtering to operations used, merging multiple",
+    "vendor spec files, or mechanically converting formats",
+    "Every path and schema must come from a source spec; add none from docs",
+    "reproducible derivation script",
+    "each original's URL/fetch time and SHA-256",
   ],
   "verify-connector-output": [
     "never invent data to make a demo appear complete",

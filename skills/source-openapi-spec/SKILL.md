@@ -1,7 +1,7 @@
 ---
 name: source-openapi-spec
 description: Use when sourcing the OpenAPI spec for a net-new provider and running the IAM go/no-go gate before any access-model design. Do not use when the spec is already sourced - invoke design-access-model instead.
-version: 0.1.9
+version: 0.1.10
 ---
 
 # source-openapi-spec
@@ -26,8 +26,8 @@ From most to least authoritative:
    reproducible on upgrade.
 3. **A live hosted docs/Swagger instance** - cross-check only. It runs
    whatever unpinned version that deployment happens to run.
-4. **Hand-authored minimal spec** - only when nothing machine-readable
-   exists; every operation needs cited provenance from docs/SDK/source.
+4. **STOP if no machine-readable spec exists** - report the missing spec.
+   Do not write a spec from docs, SDKs, or memory.
 5. **NEVER: a checked-in spec snapshot in the provider's repo** without
    verifying freshness.
 
@@ -112,15 +112,20 @@ fits storage and recording but needs filtering for the usual activation context
 budget.
 
 `openapi.json` is the review subset: the paths the connector calls plus their
-transitive referenced schemas (`$ref` closure), produced by a reproducible
-filter script. Trimming is the normal path for a multi-purpose vendor API, not
-a response to hitting a size limit. Retain fetch-URL and digest provenance,
-the original digest, the script, and the filtered digest. Keep the original in
-storage even if it exceeds draft-upload or per-write request caps. Re-run the
-filter from that original as the expand loop adds operations; never silently overwrite it.
+transitive referenced schemas (`$ref` closure). You may derive it from
+authoritative source specs by filtering to operations used, merging multiple
+vendor spec files, or mechanically converting formats (for example, YAML to
+JSON). Every path and schema must come from a source spec; add none from docs,
+SDKs, or memory. Keep a reproducible derivation script for all such changes.
+Trimming is the normal path for a multi-purpose vendor API, not a response to
+hitting a size limit. Retain fetch-URL and digest provenance for each original:
+its URL, fetch time, and SHA-256, plus the script and the derived digest.
+Keep every original in storage even if it exceeds draft-upload or per-write
+request caps. Re-run the script from those originals as the expand loop adds
+operations; never silently overwrite them.
 For real drafts, store this provenance in the digest-bound `runtime-manifest.json`:
-original URL/fetch time, original and filtered SHA-256, and filter-script path
-and SHA-256. Keep the script and original bytes, not just conversation notes.
+each original's URL/fetch time and SHA-256, derived SHA-256, and derivation-script
+path and SHA-256. Keep the script and original bytes, not just conversation notes.
 Keep a small spec whole only when it fits BOTH recording and context budgets.
 Allocate `spec_budget_bytes` from the active context budget after reserving
 space for reviewed operations, evidence, prompts, and outputs; it is not a
