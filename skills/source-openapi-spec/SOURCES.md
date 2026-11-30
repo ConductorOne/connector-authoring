@@ -1,6 +1,6 @@
 # Sources - source-openapi-spec
 
-The five-rung authority ladder, programmatic IAM go/no-go gate, and
+The authority ladder and stop rules, programmatic IAM go/no-go gate, and
 park-with-evidence contract were informed by internal design discussion.
 That discussion is not a fetchable public source. Record the exact provider
 spec URL, fetch time, and byte count for each authoring run; a provider name

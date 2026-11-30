@@ -2,6 +2,16 @@
 
 This directory is the skill-bundle mount point for the eval harness.
 
+## v0.13.1 - source-spec derivation only
+
+`source-openapi-spec` advances to `0.1.10`: stop and report when no
+machine-readable spec exists; do not author one from docs, SDKs, or memory.
+Filtering used operations, merging vendor spec files, and mechanical format
+conversion are allowed only from authoritative source specs, with each original's
+URL and digest and a reproducible derivation script. Paths and schemas cannot be
+added from docs. Bundle, scenario, and test pins advance; runtime behavior and
+the tenant-served guide are unchanged.
+
 ## v0.13.0 - evidence-grounded authoring and OAuth example
 
 All ten skill versions advance. Claims must be grounded in returned response
@@ -330,7 +340,7 @@ names a skill and a `path` relative to this directory pointing into
 `skills/` (the canonical home). Drivers mount per the manifest -
 the manifest indirection is the contract, not a directory copy. The scenario
 file selects the bundle via `skillBundle.mode` (`full`) and pins
-`skillBundle.version` (`0.13.0`); the runner records both in every run record.
+`skillBundle.version` (`0.13.1`); the runner records both in every run record.
 
 ## Content-pin gate and updates
 

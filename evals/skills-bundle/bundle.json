@@ -1,5 +1,5 @@
 {
-  "version": "0.13.0",
+  "version": "0.13.1",
   "skills": [
     {
       "name": "author-in-app-connector",
@@ -39,9 +39,9 @@
     },
     {
       "name": "source-openapi-spec",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "path": "../../skills/source-openapi-spec/SKILL.md",
-      "sha256": "d3062a0712bf77cd044fc9bbe28078ab422b83d385a95bcceb35658dade56cb7"
+      "sha256": "945ca7b2319307bafd3be9885a3f00d46ea511c8b17ab8f0c3baa96bb9bf9b5a"
     },
     {
       "name": "verify-connector-output",
