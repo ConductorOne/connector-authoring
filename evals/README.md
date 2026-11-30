@@ -93,8 +93,8 @@ paths and the explain-before-reopening credential-form rule. Example tests check
 configuration parity, URL metadata and reviewed operation typing. These are
 deterministic guidance/schema checks, not proof a live model obeys the rules.
 The scorer has no general final-message factuality oracle; it cannot establish
-per-record resolution from the counts-only fixture. Dev-tenant OAuth execution
-proof is recorded separately in the OAuth example README, not inferred from Tier-0.
+per-record resolution from the counts-only fixture. The OAuth example README
+states its validation boundary separately; execution proof is not inferred from Tier-0.
 
 ## Record schema (JSONL)
 

@@ -64,7 +64,7 @@ use direct `fetch` calls or hand-written pagination loops in authored code.
   retaining a bare config reference for serve-time host derivation.
 
 The examples' local checks do not call a live service. The HTTP and OAuth
-READMEs separately record their prepared-provider dev-tenant build/draft-test validation.
+READMEs state each example's validation boundary.
 Examples serve hosted and BYO authors; fetch examples and declarations together
 at the exact runtime-compatible release tag, or a reviewed commit. Never assume
 a current-main example is compatible with an older hosted runtime.

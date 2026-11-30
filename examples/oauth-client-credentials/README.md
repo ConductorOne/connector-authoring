@@ -11,8 +11,9 @@ commit if the tag predates the example.
 ## One origin, not three URL fields
 
 The trusted credentials form asks for one URL, `base-url`, plus
-`directory-client-id` and secret `directory-client-secret`. The app prefix avoids
-the runtime-reserved SDK defaults `client-id` / `client-secret`.
+`directory-client-id` and secret `directory-client-secret`. Generic config names
+such as `client-id` and `client-secret` are reserved and fail the build; use
+vendor-scoped names consistently in connector source and both configuration schemas.
 The Base URL field has a suggested full URL and a
 `WELL_KNOWN_STRING_URI` rule. Enter the service origin including `https://`,
 without a trailing slash (for example `https://directory.example`); that
@@ -84,25 +85,17 @@ is not model-judged. Only the human OWNER activates.
 ## Validation boundary
 
 Repository typechecks exercise declarations only; they do not execute OAuth.
-On 2026-11-25, the six source files above were also built and draft-tested on a
-dev tenant against a prepared synthetic OAuth fixture, not a live vendor.
-
-The initial build failed before draft testing because generic `client-id`
-was reserved by the connector runtime. Both credential fields were renamed to
-`directory-client-id` / `directory-client-secret` in the source and both schemas,
-then rebuilt and tested with fresh run IDs. The results below are for that fix.
+The six source files were built and draft-tested on the hosted authoring service
+against synthetic fixtures. This is bounded fixture proof, not live-vendor or
+production proof.
 
 | Check | Observed result |
 |---|---|
-| Hosted build | `RUN_STATE_SUCCEEDED`, runtime `baton-axiomatic` v0.4.2 |
-| Hosted SDK declarations | v0.4.1, with the reported `SDK_TYPES_CHANNEL_LAG` warning |
-| Draft test | `CONNECTOR_TEST_RUN_RESULT_PASS`, state `COMPLETE`, judge `accepted` |
+| Build | Succeeded |
+| Draft test | `PASS`, judge `accepted` |
 | Execution/shape counts | 2 user resources; the `users` projection was covered |
 | Fixture authentication | JSON client-credentials POST to `/oauth/token`, exact derived `<origin>/v1/` audience, then authorized bearer GET `/v1/users` |
 
-Validated source digest:
-`369a23677cab509c8ba48e40c06948be07338940e9a75ac9d0a9b692d8180d2a`.
-All six local source-file hashes matched the hosted build's source reference.
 The two-user fixture fits one page: this does not prove multi-page traversal,
 live-vendor compatibility, credential-form UI enforcement, or post-activation
 serve behavior. No activation or production sync was performed.

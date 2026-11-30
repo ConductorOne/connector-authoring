@@ -100,18 +100,15 @@ the latter is not model-judged and leaves the decision to the OWNER.
 This example is read-only. It declares sync surfaces and emits membership
 entitlements and grants, but it does not implement grant or revoke operations.
 
-## Dev-tenant validation
+## Validation boundary
 
-On 2026-11-25, the six source files were built and draft-tested on a dev tenant.
-The build succeeded with runtime `baton-axiomatic` v0.4.2 and SDK declarations
-v0.4.1 (the reported `SDK_TYPES_CHANNEL_LAG` warning). Draft evidence was
-`PASS`, state `COMPLETE`, with transport judge `accepted` and all three
-projections covered. Execution/shape counts were 2 users, 1 group,
-1 entitlement and 2 grants; the principal resource type was `user`.
+Repository typechecks exercise declarations only; they do not call a live service.
+The six source files were built and draft-tested on the hosted authoring service
+against synthetic fixtures. The build succeeded, and draft evidence was `PASS`
+with transport judge `accepted` and all three projections covered.
+Execution/shape counts were 2 users, 1 group, 1 entitlement and 2 grants;
+the principal resource type was `user`.
 
-Validated source digest:
-`b51528175082f1c0c3127a766f308429c56405054959123e18c54731952d853b`.
-All six local source-file hashes matched the hosted build's source reference.
-This is bounded fixture proof, not a live-vendor or production guarantee.
+This is bounded fixture proof, not live-vendor or production proof.
 Counts and type shapes do not verify individual grant-principal resolution or
 ID stability. No activation or production sync was performed.
