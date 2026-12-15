@@ -1,7 +1,7 @@
 ---
 name: verify-connector-output
 description: Use when verifying sync status, counts and principal type shapes after owner activation, and requesting an owner spot-check. Per-record resolution and ID stability are not verified by count-only tools. Do not use when diagnosing failed syncs or changing a live connector - use diagnose-authoring-failure or update-and-rollback.
-version: 0.1.9
+version: 0.1.10
 ---
 
 # verify-connector-output
@@ -55,7 +55,9 @@ Follow the evidence-grounding rule in `author-in-app-connector` (Session communi
    report the comparison pending and ID stability NOT VERIFIED.
 5. Owner UI spot-check: ask the owner to open
    `/admin/connectors/authoring/<catalog_id>` on the product base URL and check
-   expected resources, memberships/grants, and representative IDs. The legacy
+   expected resources, memberships/grants, and representative IDs. For example:
+   "Please spot-check in C1: the expected resources, memberships and representative IDs."
+   The legacy
    `/admin/connector/<catalog_id>/<app_id>/<connector_id>` alias renders the authored
    connector view when authoring is enabled. The in-app agent has no browser
    tool: report the owner check pending until the owner returns observations;

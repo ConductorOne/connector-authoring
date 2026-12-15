@@ -1,7 +1,7 @@
 ---
 name: build-and-test
 description: Use when uploading draft source, building a bundle, or running and awaiting a draft test sync. Do not use when the task is app/connector provisioning or activation - use deploy-and-activate.
-version: 0.3.11
+version: 0.3.13
 ---
 
 # build-and-test
@@ -74,21 +74,47 @@ later source/build/test increments = EXPAND. See `author-in-app-connector`'s tab
 
 ## Write tests and production final validation
 
-For declared writes, call `c1_connector_authoring_run_draft_write_test` and then
-read its exact `c1_connector_authoring_get_test_run_evidence` result. C1 chooses
+For declared writes, call `c1_connector_authoring_run_draft_write_test`. C1 chooses
 stored testing credentials first, otherwise valid human production-write
 acceptance; read-only consent cannot satisfy this boundary. Follow binding
 target constraints and refusal reasons; never bypass a refusal by changing
-credentials or targets silently. Inspect each operation's status, reason,
-read-back outcome and `left_behind`. Connector-reported confirmation is not
-independent verification of vendor state. Report every leftover and required
-human cleanup; never promise later automatic removal.
+credentials or targets silently. Capture `test_run_id` and reuse step 4's
+evidence-wait protocol only, not its read-verdict gate: hosted sessions with
+notifications wait without polling; direct API callers query the full evidence
+key until `state=COMPLETE` or `EXPIRED`, within the same 5-10s/~10-poll bound.
+At the bound, report pending; never redispatch an outstanding write test. Stop on EXPIRED, not as a passing result.
 Read tests do not prove writes. When the full scope is implemented, follow
 deploy-and-activate's production final validation: `credentials: production`,
 `final_validation: true`, matching revision/installation PASS and accepted or
 owner-judgment verdict before deploy/mint. Testing final validation is rejected.
 After source changes, build a new revision and repeat the applicable tests and
 production final validation. Agents initiate/retry tests, not the tenant owner.
+
+## Write-test targets
+
+When the served guide exposes `c1_connector_authoring_run_draft_write_test`,
+membership grant/revoke tests add and remove membership; they do not create or
+delete groups. Explain vendor admin permissions and managed-group restrictions
+once, not as repeated decisions before each test.
+
+Let C1 select targets only in an isolated disposable sandbox. On a shared or
+unclear site, ask once for a safe nonmember and an editable throwaway group.
+A testing credential slot, or the same site/account in both slots, is not proof
+of isolation. Preserve previously named constraints without asking again.
+
+Before dispatch, resolve the supplied user and group to provider-native IDs
+using supported provider reads; never pass a C1 link, display name or C1 object ID
+as a vendor ID. If IDs cannot be verified, stop and ask for provider-native IDs
+rather than knowingly dispatching an invalid target. Pass named targets through
+`required_user_id`, `entitlement_resource_id` and, when supplied,
+`required_entitlement_ids`; a named target is binding, never a hint to substitute.
+
+Production-only tests still require the separate recorded consent and its
+named scope/targets. After the evidence wait above, report each operation's status,
+reason, read-back outcome and `left_behind`, plus selected targets and actual outcomes.
+A run-level PASS with NOT_TESTED operations does not prove those operations worked;
+report the blocker and cleanup status. Connector-reported confirmation is not
+independent verification of vendor state. Report every leftover and required human cleanup; never promise later automatic removal.
 
 ## S3b: operation review
 

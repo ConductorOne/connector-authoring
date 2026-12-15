@@ -16,7 +16,7 @@ const execFileAsync = promisify(execFile)
 const RUN = "evals/runner/run.ts"
 const BUNDLE = "evals/skills-bundle/bundle.json"
 const SKILLS = ["author-in-app-connector", "read-authoring-contract", "write-connector-source", "build-and-test", "deploy-and-activate", "design-access-model", "source-openapi-spec", "verify-connector-output", "update-and-rollback", "diagnose-authoring-failure"]
-const VERSION = "0.13.3"
+const VERSION = "0.13.4"
 
 test("credential guidance preserves server-derived modes and human-only production consent", () => {
   const deploy = readFileSync("skills/deploy-and-activate/SKILL.md", "utf8").replace(/\s+/g, " ")
@@ -76,6 +76,30 @@ test("development, write evidence and production final validation remain separat
   assert.ok(orchestrator.includes("pass the binding `required_user_id`"))
   assert.ok(orchestrator.includes("`entitlement_resource_id` (plus `required_entitlement_ids` if specified)"))
   assert.ok(orchestrator.includes("A testing PASS or write-test result cannot satisfy activation"))
+})
+
+test("write-test guidance binds safe provider targets and reports untested operations", () => {
+  const file = readFileSync("skills/build-and-test/SKILL.md", "utf8").replace(/\s+/g, " ")
+  for (const literal of [
+    "they do not create or delete groups",
+    "only in an isolated disposable sandbox",
+    "ask once for a safe nonmember and an editable throwaway group",
+    "not proof of isolation",
+    "provider-native IDs",
+    "a named target is binding",
+    "separate recorded consent",
+    "PASS with NOT_TESTED operations does not prove those operations worked",
+    "reuse step 4's evidence-wait protocol only, not its read-verdict gate",
+    "hosted sessions with notifications wait without polling",
+    "direct API callers query the full evidence key until `state=COMPLETE` or `EXPIRED`",
+    "within the same 5-10s/~10-poll bound",
+    "At the bound, report pending; never redispatch an outstanding write test",
+    "Stop on EXPIRED, not as a passing result",
+  ]) assert.ok(file.includes(literal), `missing write-test rule: ${literal}`)
+  assert.ok(!file.includes("do not poll or redispatch"))
+  assert.equal(file.match(/each operation's status, reason, read-back outcome and `left_behind`/g)?.length, 1)
+  const verify = readFileSync("skills/verify-connector-output/SKILL.md", "utf8")
+  assert.ok(verify.includes("Please spot-check in C1:"))
 })
 
 function readBundle(): {version: string; skills: {name: string; version: string; path: string; sha256: string}[]} {

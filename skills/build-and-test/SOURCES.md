@@ -18,6 +18,10 @@ The credential selector, separate write-test flow, cleanup reporting and
 production final-validation gate follow the tenant-served guide's
 "Credential sets and test sequence" and composed EXPAND guidance.
 Read tests do not attest write behavior or substitute for production validation.
+Hosted writes wait for completion notifications; direct API callers use the same
+bounded evidence-query protocol as reads, stopping at COMPLETE, EXPIRED or the
+pending bound without redispatching an outstanding write. Write reporting is
+consolidated after target selection, separate from read-verdict gating.
 
 ## Eval wiring
 

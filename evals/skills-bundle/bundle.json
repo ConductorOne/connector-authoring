@@ -1,5 +1,5 @@
 {
-  "version": "0.13.3",
+  "version": "0.13.4",
   "skills": [
     {
       "name": "author-in-app-connector",
@@ -21,9 +21,9 @@
     },
     {
       "name": "build-and-test",
-      "version": "0.3.11",
+      "version": "0.3.13",
       "path": "../../skills/build-and-test/SKILL.md",
-      "sha256": "f27efba3b752441c393f6e91cbb66469d8b150e12eb1cc5a92babf032922fd60"
+      "sha256": "d5a8d8650d1a4764bac96e5cd77a832a2a505c7d71914600d4807c63535b9b4d"
     },
     {
       "name": "deploy-and-activate",
@@ -45,9 +45,9 @@
     },
     {
       "name": "verify-connector-output",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "path": "../../skills/verify-connector-output/SKILL.md",
-      "sha256": "0061969d039b2682e8a800e8ea7c333f16669b4c7644d1d814e14b700ea4345a"
+      "sha256": "2dce1822be50731fc30c7671eef64b6ee3fae1869993c2606818e0b24ae17aa8"
     },
     {
       "name": "update-and-rollback",
