@@ -2,6 +2,31 @@
 
 This directory is the skill-bundle mount point for the eval harness.
 
+## v0.13.3 - credential-save and consent boundaries
+
+`deploy-and-activate` advances to `0.3.17`: save missing production credentials
+and wait for `CREDENTIALS_ENTERED` before opening the separate production-testing
+decision; acceptance waits for the person's confirmation instead. Ordinary
+production final validation needs no development-testing consent. Explicit
+credential selection is for development reads; C1 selects write-test credentials.
+Restore the external get/update tool names and source configuration-key mapping.
+Contract regressions and bundle/scenario pins advance together.
+
+## v0.13.2 - catch up merged C1 credential and write-test guidance
+
+Import the merged C1 guide, composed stage-map rules, hosted prompt guardrails
+and vendored binding-target paragraph into the canonical skills.
+Sandbox credentials support development reads and writes; production credentials
+are used for final validation and activation. Production-only development needs
+a separate human-recorded decision, not chat assent or a credential save.
+All six server-derived `test_credential_mode` values have explicit routes,
+including read-only acceptance and lapsed acceptance. Report per-operation write
+evidence and leftovers without claiming independent verification or later cleanup.
+
+The orchestrator, build/test, deployment and update skills advance one patch;
+content pins, scenarios and tests advance together. Contract tests prove shipped
+guidance and the Tier-0 fixture, not live provider writes or model compliance.
+
 ## v0.13.1 - source-spec derivation only
 
 `source-openapi-spec` advances to `0.1.10`: stop and report when no
@@ -340,7 +365,7 @@ names a skill and a `path` relative to this directory pointing into
 `skills/` (the canonical home). Drivers mount per the manifest -
 the manifest indirection is the contract, not a directory copy. The scenario
 file selects the bundle via `skillBundle.mode` (`full`) and pins
-`skillBundle.version` (`0.13.1`); the runner records both in every run record.
+`skillBundle.version` (`0.13.3`); the runner records both in every run record.
 
 ## Content-pin gate and updates
 

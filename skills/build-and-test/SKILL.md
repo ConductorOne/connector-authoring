@@ -1,7 +1,7 @@
 ---
 name: build-and-test
 description: Use when uploading draft source, building a bundle, or running and awaiting a draft test sync. Do not use when the task is app/connector provisioning or activation - use deploy-and-activate.
-version: 0.3.10
+version: 0.3.11
 ---
 
 # build-and-test
@@ -49,7 +49,9 @@ later source/build/test increments = EXPAND. See `author-in-app-connector`'s tab
    `RUN_STATE_SUCCEEDED`; the successful run returns the immutable
    `revision_id`. STOP if the build fails - fix the source and rebuild with
    a fresh `run_id`; never reuse a failed run's id.
-4. Draft test: call `c1_connector_authoring_run_draft_test_sync`, capture
+4. Draft test: call `c1_connector_authoring_run_draft_test_sync` with
+   `credentials: testing` and `final_validation: false` for development reads
+   (accepted production-only modes follow deploy-and-activate). Capture
    `test_run_id`, then wait for the completion notification if your host provides
    one; do not poll while waiting. If your session resumes with an outstanding
    dispatch and no completion notification, check
@@ -69,6 +71,24 @@ later source/build/test increments = EXPAND. See `author-in-app-connector`'s tab
 5. Re-run-from-correct-step rules: a failed build re-runs from the build
    step; a failed test re-runs from the test step; never re-mint a draft or
    re-upload the whole set unless the source set changed.
+
+## Write tests and production final validation
+
+For declared writes, call `c1_connector_authoring_run_draft_write_test` and then
+read its exact `c1_connector_authoring_get_test_run_evidence` result. C1 chooses
+stored testing credentials first, otherwise valid human production-write
+acceptance; read-only consent cannot satisfy this boundary. Follow binding
+target constraints and refusal reasons; never bypass a refusal by changing
+credentials or targets silently. Inspect each operation's status, reason,
+read-back outcome and `left_behind`. Connector-reported confirmation is not
+independent verification of vendor state. Report every leftover and required
+human cleanup; never promise later automatic removal.
+Read tests do not prove writes. When the full scope is implemented, follow
+deploy-and-activate's production final validation: `credentials: production`,
+`final_validation: true`, matching revision/installation PASS and accepted or
+owner-judgment verdict before deploy/mint. Testing final validation is rejected.
+After source changes, build a new revision and repeat the applicable tests and
+production final validation. Agents initiate/retry tests, not the tenant owner.
 
 ## S3b: operation review
 

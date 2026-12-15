@@ -16,7 +16,67 @@ const execFileAsync = promisify(execFile)
 const RUN = "evals/runner/run.ts"
 const BUNDLE = "evals/skills-bundle/bundle.json"
 const SKILLS = ["author-in-app-connector", "read-authoring-contract", "write-connector-source", "build-and-test", "deploy-and-activate", "design-access-model", "source-openapi-spec", "verify-connector-output", "update-and-rollback", "diagnose-authoring-failure"]
-const VERSION = "0.13.1"
+const VERSION = "0.13.3"
+
+test("credential guidance preserves server-derived modes and human-only production consent", () => {
+  const deploy = readFileSync("skills/deploy-and-activate/SKILL.md", "utf8").replace(/\s+/g, " ")
+  const modeRules: Record<string, string> = {
+    UNSPECIFIED: "no installation or unavailable state; provision or resolve",
+    TESTING: "use `credentials: testing` for development reads",
+    PRODUCTION_ACCEPTED: "use `credentials: production` for development reads",
+    PRODUCTION_ACCEPTED_READ_ONLY: "use `credentials: production` for read tests",
+    ACCEPTANCE_LAPSED: "explain that the earlier acceptance no longer applies",
+    NONE: "ask for sandbox credentials first",
+  }
+  for (const [mode, action] of Object.entries(modeRules)) {
+    assert.ok(deploy.includes(`\`${mode}\`: ${action}`), `missing credential mode rule: ${mode}`)
+  }
+  for (const rule of [
+    "`test_credential_mode`; this is server-derived",
+    "`config_target: testing` (the default)",
+    "The same testing set supports read and write tests",
+    "Only if the person insists that production is their only option",
+    "first with `config_target: production`; end the turn and wait for `CREDENTIALS_ENTERED`",
+    "Re-read fresh state, then open `purpose: single_set_acceptance` as a separate decision",
+    "wait for the person's confirmation action, not `CREDENTIALS_ENTERED`",
+    "chat assent and an agent API call are not recorded acceptance, nor is a credential save",
+    "Ordinary production final validation does not require development-testing consent",
+    "Explicitly select credentials for development reads per the six modes above",
+    "Write tests accept no credential selector: C1 chooses the set",
+    "`c1_connector_service_get`, then `c1_connector_service_update`",
+    "keys must match `config(\"field-name\")` in `connector.ts`",
+    "Read-only acceptance never authorizes write tests",
+    "Replacing production credentials or adding/replacing testing credentials invalidates old acceptance",
+    "Do not claim production read tests are server-refused without consent",
+    "omitted `credentials` defaults to production",
+    "deduplicate by `config_target` and that set's timestamp",
+    "A sandbox PASS or a write-test result is not production final validation",
+  ]) assert.ok(deploy.includes(rule), `missing credential boundary: ${rule}`)
+  const update = readFileSync("skills/update-and-rollback/SKILL.md", "utf8").replace(/\s+/g, " ")
+  assert.ok(update.includes("test_credential_mode"))
+  assert.ok(update.includes("Do not invent a `single_set_acceptance` field on Connector"))
+  assert.ok(update.includes("request only the affected set"))
+})
+
+test("development, write evidence and production final validation remain separate gates", () => {
+  const build = readFileSync("skills/build-and-test/SKILL.md", "utf8").replace(/\s+/g, " ")
+  for (const rule of [
+    "`credentials: testing` and `final_validation: false`",
+    "c1_connector_authoring_run_draft_write_test",
+    "valid human production-write acceptance",
+    "read-only consent cannot satisfy this boundary",
+    "never bypass a refusal by changing credentials or targets silently",
+    "each operation's status, reason, read-back outcome and `left_behind`",
+    "not independent verification of vendor state",
+    "never promise later automatic removal",
+    "`credentials: production`, `final_validation: true`",
+    "After source changes, build a new revision",
+  ]) assert.ok(build.includes(rule), `missing test boundary: ${rule}`)
+  const orchestrator = readFileSync("skills/author-in-app-connector/SKILL.md", "utf8").replace(/\s+/g, " ")
+  assert.ok(orchestrator.includes("pass the binding `required_user_id`"))
+  assert.ok(orchestrator.includes("`entitlement_resource_id` (plus `required_entitlement_ids` if specified)"))
+  assert.ok(orchestrator.includes("A testing PASS or write-test result cannot satisfy activation"))
+})
 
 function readBundle(): {version: string; skills: {name: string; version: string; path: string; sha256: string}[]} {
   return JSON.parse(readFileSync(BUNDLE, "utf8")) as {version: string; skills: {name: string; version: string; path: string; sha256: string}[]}

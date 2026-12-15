@@ -1,7 +1,7 @@
 ---
 name: update-and-rollback
 description: Use when shipping a change to an activated connector (same-catalog rerun) or rolling back to a previously activated revision. Do not use when verifying a healthy connector's sync output - use verify-connector-output; do not use when diagnosing a failed build, draft test, or sync - use diagnose-authoring-failure.
-version: 0.2.13
+version: 0.2.14
 ---
 
 # update-and-rollback
@@ -21,7 +21,13 @@ owner handoff = DEPLOY + HANDOFF, post-owner sync = VERIFY.
 2. Reuse the existing managed runtime instance. Activation can admit rotation
    to a serviceable candidate runtime image; a digest difference alone is not
    a STOP. For any readiness blocker, follow Runtime readiness below.
-3. Pass a fresh draft test with the instance credentials (steps 9-10).
+3. Read `c1_connector_authoring_get_revision_summary.test_credential_mode` before
+   development tests; follow deploy-and-activate's per-value CONNECT rules.
+   Do not invent a `single_set_acceptance` field on Connector. Reuse valid stored
+   sets; request only the affected set when scopes or authentication change.
+   Run development reads with testing credentials (or accepted production-only
+   scope), test declared writes separately, then pass production final validation
+   with `credentials: production` and `final_validation: true` (steps 9-10).
    GATE: durable evidence binds the new revision with both
    `result == CONNECTOR_TEST_RUN_RESULT_PASS` and
    `transport_judge_verdict` equal to `accepted` or `owner_judgment_required`.
@@ -125,7 +131,7 @@ text; do not attempt the rollback yourself.
 ## Exit criteria
 
 - Same-catalog rerun: new revision ACTIVE with a recorded `activation_epoch`,
-  fresh PASS evidence with verdict `accepted` or `owner_judgment_required`, and a
+  fresh production final-validation PASS with verdict `accepted` or `owner_judgment_required`, and a
   completed force sync.
 - Readiness blocker: reported with its exact code and diagnostic, either as
   routine status with the re-check outcome or with the platform-action statement.

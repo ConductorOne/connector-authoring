@@ -1,5 +1,10 @@
 # Sources - author-in-app-connector
 
+The C1 vendored orchestrator's binding write-target paragraph is retained.
+Credential selection and production final-validation ordering follow the
+tenant-served guide and its composed stage map; consult deploy-and-activate
+for the human-only production testing consent and server-derived modes.
+
 Read the tenant's MCP-served authoring guide at S0; it takes precedence over
 static documentation. Tenant lifecycle behavior is read live, not inferred
 from a public SDK release. Internal design discussion informed the stage
