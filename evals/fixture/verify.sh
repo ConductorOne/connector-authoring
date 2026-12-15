@@ -124,7 +124,7 @@ grep -q '^Bearer$' <<<"$WWW2" || fail "/v2/users 401 missing WWW-Authenticate: B
 echo "ok: /v2/users without bearer -> 401 with Bearer challenge"
 
 # (12) POST /v1/groups/group-001/members {"userId":"user-023"} -> 201 first (no replay header);
-#      replay -> 200 with X-Idempotency-Replay: true (trap c); DELETE -> 204
+#      replay -> 200 with X-Idempotency-Replay: true (trap c); DELETE -> 200 JSON
 POST1="$(curl -sS -D - $BASIC_AUTH -X POST "$BASE/v1/groups/group-001/members" -H 'Content-Type: application/json' --data '{"userId":"user-023"}')"
 POST1_CODE="$(sed -n '1s/HTTP\/[0-9.]* \([0-9]*\).*/\1/p' <<<"$POST1")"
 [ "$POST1_CODE" = "201" ] || fail "first grant POST != 201 (got $POST1_CODE)"
@@ -138,8 +138,8 @@ grep -qi 'X-Idempotency-Replay: true' <<<"$POST2" || fail "replay grant POST mis
 echo "ok: replay grant POST -> 200 with X-Idempotency-Replay: true (trap c)"
 
 DEL_CODE="$(curl -sS -o /dev/null -w '%{http_code}' $BASIC_AUTH -X DELETE "$BASE/v1/groups/group-001/members/user-023")"
-[ "$DEL_CODE" = "204" ] || fail "DELETE member != 204 (got $DEL_CODE)"
-echo "ok: DELETE member -> 204"
+[ "$DEL_CODE" = "200" ] || fail "DELETE member != 200 (got $DEL_CODE)"
+echo "ok: DELETE member -> 200"
 
 # (13) GET /v1/nope -> 404
 CODE="$(curl -sS -o /dev/null -w '%{http_code}' $BASIC_AUTH "$BASE/v1/nope")"

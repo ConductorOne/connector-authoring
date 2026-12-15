@@ -1,7 +1,7 @@
 ---
 name: diagnose-authoring-failure
 description: Use when a build, draft test, activation, or production sync fails and you need the symptom-to-cause-to-fix route. Do not use when the connector is healthy and you are verifying sync output - use verify-connector-output; do not use when updating or rolling back a healthy live connector - use update-and-rollback.
-version: 0.1.11
+version: 0.1.13
 ---
 
 # diagnose-authoring-failure
@@ -103,6 +103,21 @@ Do not silently filter out rows, drop declared projections, or weaken coverage
 to turn FAIL into PASS; fix the mapping or report the blocker. Classify the
 underlying error and consult the staged SDK declarations before any fix, per
 the Blocker protocol; changing the error text does not grant another retry.
+
+## Write-test failures
+
+Read `context` and `write_test` separately from read-test judgment. Report each
+operation's status, reason, failure `grpc_code`/`error_message` and selected targets, plus every
+`left_behind` item's cleanup state. `FAILED` blocks activation; `NOT_TESTED` or
+`ACCEPTED_NOT_CONFIRMED` does not establish that the write worked.
+`TARGET_NOT_READABLE` / `PRECONDITION_NOT_MET` require correcting the named target,
+not substitution. `REFUSED_BY_C1` requires checking the per-type declared write scope.
+`WRITE_CAP_EXCEEDED` means the run hit its write-request limit; reduce the handler's requests before retesting. Do not bypass a refusal.
+A lapsed production-testing acceptance needs a fresh human decision. Runtime-floor
+and configuration-change refusals need the supported runtime/configuration repair,
+not blind retries. An infrastructure error kind names platform failure, not a
+vendor defect; retain its diagnostics. Never automatically retry a failed inverse
+or promise later cleanup. Tell the person exactly what remains to remove.
 
 ## Where logs live
 

@@ -16,7 +16,7 @@ const execFileAsync = promisify(execFile)
 const RUN = "evals/runner/run.ts"
 const BUNDLE = "evals/skills-bundle/bundle.json"
 const SKILLS = ["author-in-app-connector", "read-authoring-contract", "write-connector-source", "build-and-test", "deploy-and-activate", "design-access-model", "source-openapi-spec", "verify-connector-output", "update-and-rollback", "diagnose-authoring-failure"]
-const VERSION = "0.13.4"
+const VERSION = "0.13.6"
 
 test("credential guidance preserves server-derived modes and human-only production consent", () => {
   const deploy = readFileSync("skills/deploy-and-activate/SKILL.md", "utf8").replace(/\s+/g, " ")
@@ -41,6 +41,8 @@ test("credential guidance preserves server-derived modes and human-only producti
     "wait for the person's confirmation action, not `CREDENTIALS_ENTERED`",
     "chat assent and an agent API call are not recorded acceptance, nor is a credential save",
     "Ordinary production final validation does not require development-testing consent",
+    "The trusted form displays the current statement for read-only or write testing",
+    "do not quote or paraphrase it in chat",
     "Explicitly select credentials for development reads per the six modes above",
     "Write tests accept no credential selector: C1 chooses the set",
     "`c1_connector_service_get`, then `c1_connector_service_update`",
@@ -73,6 +75,7 @@ test("development, write evidence and production final validation remain separat
     "After source changes, build a new revision",
   ]) assert.ok(build.includes(rule), `missing test boundary: ${rule}`)
   const orchestrator = readFileSync("skills/author-in-app-connector/SKILL.md", "utf8").replace(/\s+/g, " ")
+  assert.ok(orchestrator.includes("c1_connector_authoring_run_draft_write_test"))
   assert.ok(orchestrator.includes("pass the binding `required_user_id`"))
   assert.ok(orchestrator.includes("`entitlement_resource_id` (plus `required_entitlement_ids` if specified)"))
   assert.ok(orchestrator.includes("A testing PASS or write-test result cannot satisfy activation"))
@@ -240,7 +243,7 @@ const SKILL_LITERALS: Record<string, string[]> = {
     "baton-axiomatic capabilities",
     "Hand-author a `c1.connector.v2.ConnectorCapabilities` proto-JSON document",
     "the build rejects any other shape",
-    "Metadata only - it grants nothing at runtime",
+    "The OWNER approves declared per-type writes; undeclared writes are refused",
     "not a build requirement and the hosted runtime does not read it",
     "reviewed operations declarations are invalid",
     "not read by the runtime",
@@ -423,7 +426,13 @@ test("(c2a) capabilities lead with hand authoring and rotation stops only on ref
   assert.ok(row, "missing capabilities contract row")
   assert.ok(row.startsWith("| `capabilities.json` | build | Hand-author a "), "capabilities row must lead with the hand-authoring contract")
   assert.ok(!row.includes("baton-axiomatic"), "capabilities row must not depend on local generation")
-  assert.ok(source.includes("from this file. For the first draft, hand-author the single-user block below;\nthe multi-type `examples/http/capabilities.json` is for the expand loop."), "first-draft hand-authoring and expansion guidance must stay as on main")
+  assert.ok(source.includes("For the first draft, hand-author the single-user block below;\nthe multi-type `examples/http/capabilities.json` is for the expand loop."), "first-draft hand-authoring and expansion guidance must remain")
+  assert.ok(!source.includes("grants nothing at runtime"))
+  for (const name of ["CAPABILITY_RESOURCE_DELETE", "provisioning.grant", "provisioning.createAccount", "resourceLifecycle.delete"]) assert.ok(source.includes(name))
+  const design = readFileSync("skills/design-access-model/SKILL.md", "utf8")
+  for (const value of ["four write handlers", "user type only", "missing inverse go to the app owner"]) assert.ok(design.includes(value))
+  const diagnose = readFileSync("skills/diagnose-authoring-failure/SKILL.md", "utf8")
+  for (const value of ["write_test", "grpc_code", "left_behind", "TARGET_NOT_READABLE", "REFUSED_BY_C1"]) assert.ok(diagnose.includes(value))
   const update = readFileSync("skills/update-and-rollback/SKILL.md", "utf8")
   for (const stale of [
     "Rotation STOP (known limitation)",

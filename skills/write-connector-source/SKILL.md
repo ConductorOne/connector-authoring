@@ -1,7 +1,7 @@
 ---
 name: write-connector-source
 description: Use when authoring the four build-required files and two test-required frozen files for an in-app connector, starting with one projection before S2 or expanding after the first green draft test. Do not use when you only need upload, build, or test mechanics - invoke build-and-test instead.
-version: 0.2.16
+version: 0.2.17
 ---
 
 # write-connector-source
@@ -24,7 +24,7 @@ belongs to SKELETON-BUILD before the first PASS, then EXPAND.
 | `connector.ts` | build | Root or `src/connector.ts` (root wins); default-exported `connector({...})` from `@baton/runtime`; declarative graph only - no `fetch`, no hand pagination, no secret handling; every referenced transport registered under `transports:`. |
 | `config-schema.json` | build | baton Configuration document `{"fields":[...]}` with `stringField`/`boolField`/`intField` - NOT JSON Schema; secret spellings `is_secret`/`isSecret`/`IsSecret`. |
 | `runtime-schema.json` | build | Inline `runtime.config_schema`; every field carries `type`; credential-class fields `is_secret: true`; `runtime.connector: "connector.js"`. |
-| `capabilities.json` | build | Hand-author a `c1.connector.v2.ConnectorCapabilities` proto-JSON document with a non-empty `connectorCapabilities` list, with or without its `@type` line; the build rejects any other shape. Metadata only - it grants nothing at runtime (see below). |
+| `capabilities.json` | build | Hand-author a `c1.connector.v2.ConnectorCapabilities` proto-JSON document with a non-empty `connectorCapabilities` list, with or without its `@type` line; the build rejects any other shape. The OWNER approves declared per-type writes; undeclared writes are refused (see below). |
 | `openapi.json` | optional for build; required for PASS/activation | Frozen OpenAPI document covering the connector's read endpoints. |
 | `reviewed-ops.json` | optional for build; required for PASS/activation | Frozen typed object with `operations[]`: `operation_id`, `method`, `path_template`, `read`, `id_path`, `output_slice`, `resource_type`, and `pagination` as an object with camelCase keys (e.g. `{"style":"offset","pageParam":"offset","sizeParam":"limit"}`). |
 
@@ -104,16 +104,13 @@ Top-level `connect` names the registered transport (`directory`); HTTP uses `"ty
 
 ## capabilities.json
 
-The file should describe the `c1.connector.v2.ConnectorCapabilities` contract:
-proto JSON with `connectorCapabilities` and `resourceTypeCapabilities[]`, each
-entry `resourceType{id,displayName,traits}` + `capabilities[]`; per-resource-type
-traits/annotations; enum values `CAPABILITY_SYNC`/`CAPABILITY_PROVISION`/`CAPABILITY_ACCOUNT_PROVISIONING`.
-The build validates this document strictly: proto JSON with a non-empty
-`connectorCapabilities` list, optional
+Use `c1.connector.v2.ConnectorCapabilities` proto JSON with `connectorCapabilities` and `resourceTypeCapabilities[]`; each entry has `resourceType{id,displayName,traits}` + `capabilities[]`, per-type traits/annotations.
+Enum values: `CAPABILITY_SYNC`/`CAPABILITY_PROVISION`/`CAPABILITY_ACCOUNT_PROVISIONING`/`CAPABILITY_RESOURCE_DELETE`.
+The build validates strictly: a non-empty `connectorCapabilities` list, optional
 `@type: type.googleapis.com/c1.connector.v2.ConnectorCapabilities` envelope,
-no unknown fields; bool maps or placeholders are rejected. It is metadata only -
-host transport grants are derived from the sealed transport declarations, never
-from this file. For the first draft, hand-author the single-user block below;
+no unknown fields; bool maps or placeholders are rejected. The OWNER approves its
+per-type writes; C1 refuses writes it does not list. Transport host grants still
+come from sealed transport declarations. For the first draft, hand-author the single-user block below;
 the multi-type `examples/http/capabilities.json` is for the expand loop.
 The `baton-axiomatic capabilities` generation
 path (shopify Makefile: `env BATON_BASE_URL=https://placeholder.myshopify.com
@@ -182,14 +179,17 @@ represents an empty string; numbers, booleans, and null retain their JSON types.
 - Skeleton: all four build-required files and both frozen files, with exactly one declared projection.
 - Expansion: add remaining confirmed resource types only after the first green draft test; preserve dual-schema parity and the ConnectorCapabilities shape on every increment.
 
+Implement `provisioning.grant`/`revoke` on the entitlement resource type; `provisioning.createAccount`/`resourceLifecycle.delete` only on users. Declare matching per-type capabilities. For membership paths, use `entitlement.resource.id.resource` for the group and `principal.id.resource` for the user; revoke gets both from `grant`.
+Non-paginated HTTP `result({response})` receives the parsed body object itself; only paginated requests produce record arrays. Keep create's stable provider ID, including for already-existing accounts; never retry writes.
+
 ## Anti-patterns
 
 - Do not call fetch - declare the graph; the hosted runtime owns execution.
 - Do not paste JSON Schema into `config-schema.json`. Do not use the secret: spelling; use `is_secret`.
 - WithExternalID is DEPRECATED - never required.
 - Do not write plaintext secrets into `connector.ts`.
-- Do not treat `capabilities.json` as runtime authority or as a placeholder - it is strictly validated metadata.
-- Do not put `"@type"` in a `provisioningResponse.grant` grant - it takes the `@baton/types` `Grant`, not the proto-shaped `sdk-types` one.
+- Do not treat `capabilities.json` as a placeholder or as transport-host authority; it is strictly validated metadata and the OWNER-approved write scope.
+- Do not put `"@type"` in a `provisioningResponse.grant` grant - it takes the `@baton/types` `Grant`, not the proto-shaped `sdk-types` one. Return the full original entitlement and principal, not an id-only Entitlement.
 
 ## Blocker protocol
 

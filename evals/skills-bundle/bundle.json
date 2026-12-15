@@ -1,11 +1,11 @@
 {
-  "version": "0.13.4",
+  "version": "0.13.6",
   "skills": [
     {
       "name": "author-in-app-connector",
-      "version": "0.3.16",
+      "version": "0.3.17",
       "path": "../../skills/author-in-app-connector/SKILL.md",
-      "sha256": "480fac8618f6486535419448e7baba13b632241c4b979b2d99822b1fb5e8a47b"
+      "sha256": "bbfab286a78f53d6276abadeca499a3f7e69b8bacb68a29807c5cac20f6e9cb2"
     },
     {
       "name": "read-authoring-contract",
@@ -15,27 +15,27 @@
     },
     {
       "name": "write-connector-source",
-      "version": "0.2.16",
+      "version": "0.2.17",
       "path": "../../skills/write-connector-source/SKILL.md",
-      "sha256": "721537112f278182f4b9b0bd75b772ba774fd5ef49795cbf4cb40fd1343c8920"
+      "sha256": "d94e95dc54fb8514e757a0952bbfb4a616ec863427aa68fcee3dfa2a23b30596"
     },
     {
       "name": "build-and-test",
-      "version": "0.3.13",
+      "version": "0.3.14",
       "path": "../../skills/build-and-test/SKILL.md",
-      "sha256": "d5a8d8650d1a4764bac96e5cd77a832a2a505c7d71914600d4807c63535b9b4d"
+      "sha256": "ee5fbc6ff20e21b20a7ff13ab82e68379bc8c3627319d0f27b1665ed7307a403"
     },
     {
       "name": "deploy-and-activate",
-      "version": "0.3.17",
+      "version": "0.3.19",
       "path": "../../skills/deploy-and-activate/SKILL.md",
-      "sha256": "d579209d29d7c65163bf369aed0735263841c4f7724081b0d714fa645bd88d12"
+      "sha256": "e40005744591742dffbecfece6158652f64361069227342b527f353f763347f4"
     },
     {
       "name": "design-access-model",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "path": "../../skills/design-access-model/SKILL.md",
-      "sha256": "982f253df3042c9600d19364a66758783e8c46bfe435d5a1b7e68827f04c3db9"
+      "sha256": "052102048adfd2f8b3c1007ac5ab11987d0e1aa6042e6d6645756e607914e6af"
     },
     {
       "name": "source-openapi-spec",
@@ -51,15 +51,15 @@
     },
     {
       "name": "update-and-rollback",
-      "version": "0.2.14",
+      "version": "0.2.15",
       "path": "../../skills/update-and-rollback/SKILL.md",
-      "sha256": "5d4d9e935132cee854dbdbe148b57a088e1c8a0c44d661142ad2d178767ae7a8"
+      "sha256": "da8d58a2a8669f62cfa2e784971c0b2213d7dab309827890e20f9e3b3a971194"
     },
     {
       "name": "diagnose-authoring-failure",
-      "version": "0.1.11",
+      "version": "0.1.13",
       "path": "../../skills/diagnose-authoring-failure/SKILL.md",
-      "sha256": "4476be9ad4f3e6349a2db32ce8bf529eb9a014850cfff664b9967e0284ce8fa9"
+      "sha256": "544ae6a1fba518c732b317c7f2268475044e5973291f58350a1ac57f67333845"
     }
   ]
 }

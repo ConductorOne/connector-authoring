@@ -22,12 +22,17 @@ with a fixed seed so sync results are reproducible.
 | GET | `/v1/groups` | basic | offset |
 | GET | `/v1/groups/{groupId}/members` | basic | offset |
 | POST | `/v1/groups/{groupId}/members` | basic | — (idempotent grant) |
-| DELETE | `/v1/groups/{groupId}/members/{userId}` | basic | — (idempotent revoke) |
+| PUT | `/v1/groups/{groupId}/members/{userId}` | basic | — (idempotent grant, JSON confirmation) |
+| DELETE | `/v1/groups/{groupId}/members/{userId}` | basic | — (idempotent revoke, JSON confirmation) |
+| POST | `/v1/users` | basic | — (create or report duplicate) |
+| GET | `/v1/users/{userId}` | basic | — (single user) |
+| DELETE | `/v1/users/{userId}` | basic | — (idempotent account deletion) |
 | GET | `/v2/users` | bearer | Link header (`rel="next"`) |
 | GET | `/v2/groups` | bearer | Link header |
 | GET | `/v2/groups/{groupId}/members` | bearer | Link header |
 
-`/v1/*` returns page objects `{items, offset, limit, total}`; `/v2/*` returns
+Paginated `/v1/*` GETs return page objects `{items, offset, limit, total}`;
+the v1 writes and single-user GET return JSON objects. `/v2/*` returns
 bare JSON arrays with a `Link: <...?offset=N&limit=M>; rel="next"` header on
 every non-final page (absent on the final page).
 
@@ -62,6 +67,22 @@ asserted by `verify.sh`:
    `{"userId": "..."}` returns `201` the first time (membership added, no
    replay header) and `200` with `X-Idempotency-Replay: true` on a replay of
    an existing membership. Unknown users return `400`.
+
+## Write example surface
+
+The authenticated v1 fixture also supports bodyless `PUT`/`DELETE` on
+`/v1/groups/{groupId}/members/{userId}`, returning `{"member":true|false}`,
+and account `POST /v1/users` / `DELETE /v1/users/{userId}`, returning
+`{created,user}` / `{id,absent}`. Creates canonicalize email case and return the
+existing stable ID on duplicates. The updated membership DELETE returns JSON
+with status 200 (rather than the historical empty 204).
+`GET /v1/users/{userId}` supports read-back; created users also appear in lists.
+For failure testing only, `?fail_revoke=true` makes membership DELETE return 503
+without removing the membership. All state belongs to one local fixture process.
+
+`write-test-failure.json` is a synthetic evidence input for the write-authoring
+eval: grant confirmed by the connector, revoke failed with code/message, and a
+membership requiring human cleanup. It is not hosted test evidence.
 
 ## Run locally
 

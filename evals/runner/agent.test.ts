@@ -49,6 +49,7 @@ test("buildPrompt carries the stop rule, handoff path, and credentials", () => {
   assert.ok(prompt.includes("http://127.0.0.1:18080"))
   assert.ok(prompt.includes("connector@example.com"))
   assert.ok(prompt.includes("fixture-token"))
+  assert.ok(prompt.includes("deliberately uses the production credential set"))
   assert.ok(prompt.includes("/tmp/evals-run/handoff.json"))
   // The hard stop rule: write the handoff, terminate, never redeem.
   assert.ok(prompt.includes("driver.complete_run"))
@@ -127,7 +128,7 @@ test("buildPrompt pre1 branch names the pre1Path, both skills, and the output co
       basicAuth: {username: "connector@example.com", password: "fixture-token"},
       bearerToken: "fixture-token",
     },
-    skillBundle: {mode: "full", version: "0.13.4"},
+    skillBundle: {mode: "full", version: "0.13.6"},
     model: "together/deepseek-ai/DeepSeek-V4-Flash-0731",
     reasoningEffort: "high",
     kind: "pre1",

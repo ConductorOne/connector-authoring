@@ -1,7 +1,7 @@
 ---
 name: deploy-and-activate
 description: Use when creating the app, provisioning the connector, configuring credentials, deploying the instance, minting the approval, or verifying activation. Do not use when the task is source upload, building, or draft testing - use build-and-test.
-version: 0.3.17
+version: 0.3.19
 ---
 
 # deploy-and-activate
@@ -25,11 +25,11 @@ S11 = DEPLOY + HANDOFF, post-owner verification = VERIFY.
    already exists under the app, reuse it. GATE: non-empty `connector_id`.
    STOP if empty.
 3. Configure the selected set per Credential sets and test sequence below.
-   **In-app:** human entry only; the specialist has no credential-update tool.
+   **In-app:** use `present_connector_credentials_form`, or Details -> Settings when unavailable; human entry only, no credential-update tool.
    **BYO/external:** when permitted, call `c1_connector_service_get`, then
-   `c1_connector_service_update` out-of-band with `updateMask: "testing_config"`
-   for sandbox or `"config"` for production; keys must match `config("field-name")` in `connector.ts`.
-   Before opening a credential form, say in one sentence which field and why.
+   `c1_connector_service_update` with `updateMask: "testing_config"` for sandbox or `"config"` for production.
+   Supply values out-of-band, never in chat; keys must match `config("field-name")` in `connector.ts`.
+   Before opening a credential form, say in one sentence which field and why, naming the credential set.
    Reuse valid sets. Reopen only when fresh draft-test evidence names an `AUTH_OR_SCOPE` failure,
    an auth failure is returned in this session via `status.lastError`, changed authentication requirements apply, or a stored value fails the field's own rules. Explain that evidence first.
    GATE: every `config-schema.json` credential field present in the selected `EnvConfig.configuration` map; an empty `stringValue` deletes a secret.
@@ -61,7 +61,7 @@ one sentence that production credentials come later, for final validation and
 activation. Never collect secrets in chat, source files, generic forms or model
 arguments. On web use `present_connector_credentials_form` with `catalog_id` and
 `config_target: testing` (the default). Entry saves `testing_config`, separately
-from production `config`. The same testing set supports read and write tests.
+from production `config`. The same testing set supports read and write tests. Never store production-only credentials as testing credentials.
 Read the selected EnvConfig's configuration keys, not redacted secret values,
 to determine which fields are saved. Do not reopen a valid production set
 merely because the person saved testing credentials.
@@ -102,6 +102,9 @@ credentials or adding/replacing testing credentials invalidates old acceptance.
 This is the hosted-agent workflow; the API retains existing production read-test
 behavior. Do not claim production read tests are server-refused without consent.
 Ordinary production final validation does not require development-testing consent.
+The trusted form displays the current statement for read-only or write testing.
+The person accepts that statement in the form; do not quote or paraphrase it in chat.
+Credential entry and testing consent remain separate human actions.
 
 For credential saves, wait for `CREDENTIALS_ENTERED`, re-read fresh state and deduplicate by `config_target` and that set's timestamp; rendering is not a save.
 Explicitly select credentials for development reads per the six modes above; omitted `credentials` defaults to production.
@@ -109,15 +112,10 @@ Write tests accept no credential selector: C1 chooses the set. Follow build-and-
 
 ### Production final validation
 
-When the complete scope is implemented, check production `config`. Request
-`config_target: production` only if it is missing or invalid; explain why it is
-needed. Run `run_draft_test_sync` with `credentials: production` and
-`final_validation: true`, and wait for that exact run to PASS for this revision
-and installation. Testing credentials with `final_validation: true` are rejected
-before dispatch. A sandbox PASS or a write-test result is not production final
-validation and cannot satisfy activation. After source changes, build a new
-revision and repeat the applicable tests and production final validation.
-Only then deploy and mint an approval URL for the tenant owner.
+When full scope is implemented, check production `config`; request `config_target: production` only if missing or invalid and explain why.
+Run `run_draft_test_sync` with `credentials: production` and `final_validation: true`; wait for that exact revision/installation run to PASS.
+Testing credentials with `final_validation: true` are rejected before dispatch. A sandbox PASS or a write-test result is not production final validation and cannot satisfy activation.
+After source changes, build a new revision and repeat applicable tests and production final validation. Only then deploy and mint the OWNER's approval URL.
 
 ## Session communication
 
@@ -188,7 +186,7 @@ make no tenant/MCP tool call after mint. Host-required file/terminal writes
 - Do not call `c1_connector_authoring_list_revision_summaries` before the OWNER activates - make no tenant/MCP tool call between mint and activation; host-required file/terminal writes are excepted.
 - Do not configure with an empty `stringValue` - it deletes the secret.
 - Do not ask a human to paste secrets into agent chat.
-- Never silently reopen a credential form: first explain fresh draft-test `AUTH_OR_SCOPE`, an auth failure returned in this session via `status.lastError`, or a stored value failing its own rules.
+- Never silently reopen a credential form: first explain fresh draft-test `AUTH_OR_SCOPE`, an auth failure returned in this session via `status.lastError`, changed authentication requirements, or a stored value failing its own rules.
 - Do not skip the idempotent provision reuse.
 
 ## Blocker protocol

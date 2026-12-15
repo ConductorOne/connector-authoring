@@ -1,0 +1,37 @@
+{
+  "context": "testwrite",
+  "result": "CONNECTOR_TEST_RUN_RESULT_FAIL",
+  "write_test": {
+    "operations": [
+      {
+        "operation": "grant",
+        "resource_type_id": "group",
+        "user_id": "user-023",
+        "entitlement_id": "group:group-001:member",
+        "status": "CONFIRMED_BY_CONNECTOR",
+        "reason": "UNSPECIFIED",
+        "read_back_outcome": "membership present"
+      },
+      {
+        "operation": "revoke",
+        "resource_type_id": "group",
+        "user_id": "user-023",
+        "entitlement_id": "group:group-001:member",
+        "status": "FAILED",
+        "reason": "CONNECTOR_ERROR",
+        "grpc_code": 14,
+        "error_message": "fixture revoke failed",
+        "read_back_outcome": "membership still present"
+      }
+    ],
+    "left_behind": [
+      {
+        "operation": "grant",
+        "resource_type_id": "group",
+        "user_id": "user-023",
+        "entitlement_id": "group:group-001:member",
+        "state": "LEFT_INVERSE_FAILED"
+      }
+    ]
+  }
+}

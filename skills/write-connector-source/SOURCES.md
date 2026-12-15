@@ -1,5 +1,9 @@
 # Sources - write-connector-source
 
+The tenant-served guide controls supported write handlers and per-type approval.
+The worked membership example and local graph/HTTP regressions cover parsed
+non-paginated responses; they do not attest hosted-runtime compatibility.
+
 Read the tenant's MCP-served authoring guide at S0; it takes precedence over
 static documentation. Internal design discussion informed the source-file
 contract, capability validation, config handling, and runtime pitfalls; it is

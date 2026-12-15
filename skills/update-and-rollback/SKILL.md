@@ -1,7 +1,7 @@
 ---
 name: update-and-rollback
 description: Use when shipping a change to an activated connector (same-catalog rerun) or rolling back to a previously activated revision. Do not use when verifying a healthy connector's sync output - use verify-connector-output; do not use when diagnosing a failed build, draft test, or sync - use diagnose-authoring-failure.
-version: 0.2.14
+version: 0.2.15
 ---
 
 # update-and-rollback
@@ -121,7 +121,7 @@ occurred, or tell the human a repair is running when none was dispatched.
    `verify-connector-output`. Subsequent syncs belong to the human/operator.
 
 The rollback re-points the published and instance pointers at the target
-revision under a strictly greater activation epoch. The rolled-back-from
+revision under a strictly greater activation epoch, restoring only the write scope approved for that target revision. The rolled-back-from
 revision's serve state is untouched - the pointer move alone stops it
 serving.
 
