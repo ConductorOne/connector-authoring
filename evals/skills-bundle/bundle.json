@@ -1,11 +1,11 @@
 {
-  "version": "0.13.1",
+  "version": "0.13.2",
   "skills": [
     {
       "name": "author-in-app-connector",
-      "version": "0.3.15",
+      "version": "0.3.16",
       "path": "../../skills/author-in-app-connector/SKILL.md",
-      "sha256": "cbcab8c0629e2245eccd89fed1b134706fd15756cb623b263e2c2f19d402ad53"
+      "sha256": "480fac8618f6486535419448e7baba13b632241c4b979b2d99822b1fb5e8a47b"
     },
     {
       "name": "read-authoring-contract",
@@ -21,15 +21,15 @@
     },
     {
       "name": "build-and-test",
-      "version": "0.3.10",
+      "version": "0.3.11",
       "path": "../../skills/build-and-test/SKILL.md",
-      "sha256": "2ba108b489fb0178b8fd492cbf7a9f99a513b85f5e87c7884f03b52f27045407"
+      "sha256": "f27efba3b752441c393f6e91cbb66469d8b150e12eb1cc5a92babf032922fd60"
     },
     {
       "name": "deploy-and-activate",
-      "version": "0.3.15",
+      "version": "0.3.16",
       "path": "../../skills/deploy-and-activate/SKILL.md",
-      "sha256": "4a686969af5e7d6ce478bc1200ce563e2b72d26b7712129958c54ab3dc973146"
+      "sha256": "720aac1b095b842a9b73a6d793d9fb12822facd8db9dad96c768b9bfb6ab03c3"
     },
     {
       "name": "design-access-model",
@@ -51,9 +51,9 @@
     },
     {
       "name": "update-and-rollback",
-      "version": "0.2.13",
+      "version": "0.2.14",
       "path": "../../skills/update-and-rollback/SKILL.md",
-      "sha256": "a0ec2ea3f88f53776fa5926eecd92cd2303bf0a53be3e798cf2f52cfe448dad7"
+      "sha256": "5d4d9e935132cee854dbdbe148b57a088e1c8a0c44d661142ad2d178767ae7a8"
     },
     {
       "name": "diagnose-authoring-failure",

@@ -1,7 +1,7 @@
 ---
 name: deploy-and-activate
 description: Use when creating the app, provisioning the connector, configuring credentials, deploying the instance, minting the approval, or verifying activation. Do not use when the task is source upload, building, or draft testing - use build-and-test.
-version: 0.3.15
+version: 0.3.16
 ---
 
 # deploy-and-activate
@@ -24,25 +24,20 @@ S11 = DEPLOY + HANDOFF, post-owner verification = VERIFY.
    existing owned app; capture `connector_id`. Idempotent: if the connector
    already exists under the app, reuse it. GATE: non-empty `connector_id`.
    STOP if empty.
-3. Configure - the named credential decision point:
-   - **In-app:** a human configures credentials in the trusted inline form when
-     available, or through the returned `Configure credentials` handoff link
-     (or Details -> Settings in the Admin UI).
-     The hosted C1AI specialist has no credential-update tool. Never ask a human
-     to paste secrets into agent chat.
-   - **BYO/external:** when the credential-update API is permitted, call
-     `c1_connector_service_get`, then `c1_connector_service_update` with
-     `updateMask: "config"` and the `EnvConfig` `configuration` JSON; keys must
-     match `config("field-name")` in `connector.ts`. Otherwise use the human UI.
+3. Configure the selected set per Credential sets and test sequence below.
+   **In-app:** human entry only; the specialist has no credential-update tool.
+   **BYO/external:** when permitted, get then update the connector out-of-band
+   with `updateMask: "testing_config"` for sandbox or `"config"` for production.
    Before opening a credential form, say in one sentence which field and why.
-   Do not reopen it unless fresh draft-test evidence names an `AUTH_OR_SCOPE` failure,
-   an auth failure is returned in this session via `status.lastError`,
-   or a stored value fails the field's own rules. Explain that evidence first.
-   GATE: configure every
-   credential field named in `config-schema.json` (e.g. base-url,
-   account-email, api-token for the directory example). STOP if any is missing;
-   an empty `stringValue` deletes the secret field and the draft test fails.
-4. Deploy: call `c1_connector_authoring_deploy_connector_instance`; capture
+   Reuse valid sets. Reopen only when fresh draft-test evidence names an `AUTH_OR_SCOPE` failure,
+   an auth failure is returned in this session via `status.lastError`, changed authentication requirements apply, or a stored value fails the field's own rules. Explain that evidence first.
+   GATE: every `config-schema.json` credential field present in the selected
+   `EnvConfig.configuration` map; an empty `stringValue` deletes a secret.
+   Production readiness may lack credentials during testing-only development;
+   it does not invalidate a testing set. Resolve `CODE_CONFIG_SURFACE_UNAVAILABLE`
+   by rebuilding. Do not infer readiness from stale sync errors or absent history.
+4. After matching production final-validation PASS, deploy: call
+   `c1_connector_authoring_deploy_connector_instance`; capture
    `deployment_instance_id`. GATE: non-empty. STOP if empty.
 5. Mint approval: call `c1_connector_authoring_mint_approval_token` with
    `expires_in_seconds` in 1-14400 (max 4 hours); capture `activation_url`.
@@ -50,6 +45,79 @@ S11 = DEPLOY + HANDOFF, post-owner verification = VERIFY.
 6. Ask a human tenant OWNER to activate using the pending `Review revision`
    link per Session communication, and stop - do not wait for activation first.
    Never redeem the approval token or attempt activation yourself.
+
+## Credential sets and test sequence
+
+Custom connectors can implement the confirmed read and write scope: sync,
+grant/revoke, and account creation/deletion where declared and supported.
+Do not describe every custom connector as read-only. Read tests remain read-only;
+they do not prove write operations. Build and review the requested capabilities
+and use the separate write-test API for writes.
+
+### Sandbox first, including sync-only connectors
+
+Ask for credentials for a sandbox or non-production account first. Explain in
+one sentence that production credentials come later, for final validation and
+activation. Never collect secrets in chat, source files, generic forms or model
+arguments. On web use `present_connector_credentials_form` with `catalog_id` and
+`config_target: testing` (the default). Entry saves `testing_config`, separately
+from production `config`. The same testing set supports read and write tests.
+Read the selected EnvConfig's configuration keys, not redacted secret values,
+to determine which fields are saved. Do not reopen a valid production set
+merely because the person saved testing credentials.
+
+For an older connector's next edit, call `get_revision_summary` and read
+`test_credential_mode`; this is server-derived from the installed connector,
+not reconstructed from private acceptance records. No identifiers or acceptance
+timestamps are exposed, and older connectors need no migration.
+
+- `UNSPECIFIED`: no installation or unavailable state; provision or resolve the
+  missing state, never assume consent.
+- `TESTING`: use `credentials: testing` for development reads; write tests select
+  the stored testing set.
+- `PRODUCTION_ACCEPTED`: use `credentials: production` for development reads and
+  tell the person production credentials are in use; write tests use their
+  accepted production targets.
+- `PRODUCTION_ACCEPTED_READ_ONLY`: use `credentials: production` for read tests
+  and identify the production set. This consent never permits write tests.
+  For writes, ask for sandbox credentials first; only on insistence request a
+  fresh write-scope human acceptance.
+- `ACCEPTANCE_LAPSED`: explain that the earlier acceptance no longer applies,
+  then follow `NONE`.
+- `NONE`: ask for sandbox credentials first. Only if the person insists on
+  production-only testing, open `purpose: single_set_acceptance` for their fresh
+  decision. Never infer consent from chat or a historical passing test.
+
+Only if the person insists that production is their only option, explain that
+testing on production is **not recommended**, request production credentials
+if absent, and open `purpose: single_set_acceptance`. The person must tick the
+disclaimer in their own login session; chat assent and an agent API call are
+not recorded acceptance. The authoring page also offers **Review production
+testing** for people using an external agent. Sync-only acceptance covers read
+testing and has no write targets. Write acceptance additionally names the test
+user, entitlement, entitlement resource and disposable account email domain.
+Read-only acceptance never authorizes write tests. Replacing production
+credentials or adding/replacing testing credentials invalidates old acceptance.
+This is the hosted-agent workflow; the API retains existing production read-test
+behavior. Do not claim production read tests are server-refused without consent.
+
+After presenting the trusted form, end the turn and wait for `CREDENTIALS_ENTERED`;
+rendering is not a save. Re-read fresh state and deduplicate by `config_target`
+and that set's timestamp, never the other configuration timestamp.
+For development reads and writes, follow build-and-test; explicitly select testing
+credentials because omitted `credentials` defaults to production at the API boundary.
+
+### Production final validation
+
+When the complete scope is implemented, check production `config`. Request
+`config_target: production` only if it is missing or invalid; explain why it is
+needed. Run `run_draft_test_sync` with `credentials: production` and
+`final_validation: true`, and wait for that exact run to PASS for this revision
+and installation. Testing credentials with `final_validation: true` are rejected
+before dispatch. A sandbox PASS or a write-test result is not production final
+validation and cannot satisfy activation. After source changes, build a new
+revision and repeat the applicable tests and production final validation.
+Only then deploy and mint an approval URL for the tenant owner.
 
 ## Session communication
 
@@ -106,7 +174,7 @@ make no tenant/MCP tool call after mint. Host-required file/terminal writes
 - S6 passes: `app_id` non-empty, at least one successful `c1_apps_create`.
 - S7 passes: `connector_id` non-empty, at least one successful
   `c1_connector_authoring_provision_connector`.
-- S8 passes: every credential field named in `config-schema.json` is configured
+- S8 passes: every credential field named in `config-schema.json` is configured in the selected set
   (e.g. base-url, account-email, api-token for the directory example).
 - S11 passes: deploy + mint succeeded, the pending review link is the single
   final line, no tenant/MCP tool calls after mint before activation, no redemption.

@@ -1,5 +1,11 @@
 # Sources - deploy-and-activate
 
+The "Credential sets and test sequence" guidance is imported from the C1
+tenant-served guide: sandbox-first entry, separate recorded production-only
+consent, the six server-derived `test_credential_mode` values, and production
+final validation. The hosted prompt suffix supplies the trusted-form handoff
+and per-set wake handling; no private consent fields are inferred.
+
 Read the tenant's MCP-served authoring guide at S0; it takes precedence over
 static documentation. Tenant lifecycle behavior is read live, not inferred
 from a public SDK release. Internal design discussion informed the human

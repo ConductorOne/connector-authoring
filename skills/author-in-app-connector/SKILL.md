@@ -1,7 +1,7 @@
 ---
 name: author-in-app-connector
 description: Use when driving the full in-app connector authoring funnel end to end, from guide read through the human-activation handoff. Do not use when you are already mid-funnel and only need one stage's procedure - invoke the stage skill directly.
-version: 0.3.15
+version: 0.3.16
 ---
 
 # author-in-app-connector
@@ -59,8 +59,14 @@ the served guide abbreviates them (e.g. `get_authoring_guide` for
 8. S8 credentials: configure every credential field named in
    `config-schema.json` (e.g. base-url, account-email, api-token for the
    directory example; see deploy-and-activate). STOP if any is missing.
-9. S9 draft test: call `c1_connector_authoring_run_draft_test_sync`; extract
-   `test_run_id`. STOP if empty.
+9. S9 draft test: call `c1_connector_authoring_run_draft_test_sync` with
+   `credentials: testing` and `final_validation: false` for sandbox development;
+   extract `test_run_id`. STOP if empty. Follow deploy-and-activate's credential
+   modes for accepted production-only development; never infer consent.
+   For a write test, when the person has named the user or group, or the testing
+   account is not a throwaway, pass the binding `required_user_id` and/or
+   `entitlement_resource_id` (plus `required_entitlement_ids` if specified).
+   Tell the person which targets the evidence says were used.
 10. S10 evidence: wait for the completion notification if your host provides
     one; do not poll while waiting. If your session resumes with an outstanding
     dispatch and no completion notification, check `get_test_run_evidence` once
@@ -85,6 +91,11 @@ the served guide abbreviates them (e.g. `get_authoring_guide` for
     re-upload from S2, re-review changed inputs, rebuild, and rerun S9-S10.
     Follow the same failure/verdict stop rules on each revision; reach S11
     only when the confirmed scope has matching green evidence.
+    Before S11, run production final validation with `credentials: production`
+    and `final_validation: true` for this revision and installation; wait for
+    its matching PASS and accepted or owner-judgment verdict. A testing PASS or
+    write-test result cannot satisfy activation. See build-and-test and
+    deploy-and-activate for credential selection, consent and cleanup rules.
 11. S11 handoff discipline: call
     `c1_connector_authoring_deploy_connector_instance` (extract
     `deployment_instance_id`), then

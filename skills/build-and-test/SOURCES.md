@@ -12,6 +12,13 @@ In-repo content is referenced by relative path and is always current with the ch
 | SDK declarations and examples | `../../baton/*.d.ts`, `../../examples/http/`, `../../examples/static/` (this checkout) | `baton/*.d.ts` and the source files uploaded for build and test. |
 | Tenant-served authoring guide | Read through `c1_connector_authoring_get_authoring_guide` | Upload targets and signed headers, size caps, required files, build state, durable test evidence, operation review, and transport verdicts. |
 
+## C1 credential and write-test catch-up
+
+The credential selector, separate write-test flow, cleanup reporting and
+production final-validation gate follow the tenant-served guide's
+"Credential sets and test sequence" and composed EXPAND guidance.
+Read tests do not attest write behavior or substitute for production validation.
+
 ## Eval wiring
 
 - The fixture records the draft-test result as `"PASS"`; the real surface returns `CONNECTOR_TEST_RUN_RESULT_PASS`. The scorer's S10 gate checks the fixture string, not transport judgment or activation eligibility.
