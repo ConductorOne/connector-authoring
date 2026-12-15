@@ -2,6 +2,17 @@
 
 This directory is the skill-bundle mount point for the eval harness.
 
+## v0.13.4 - safe write-test targets and completion
+
+`build-and-test` advances to `0.3.13`: group membership tests do not create
+groups; shared or unclear sites require safe provider-native targets.
+Hosted writes wait for notifications; direct API callers use the existing
+bounded evidence-wait protocol without redispatching outstanding writes.
+Consolidated reporting covers per-operation outcomes, targets, read-back,
+untested operations and cleanup limits. `verify-connector-output` advances to
+`0.1.10` with a C1-branded spot-check example. Contract tests and pins advance
+together; these checks do not establish live provider behavior.
+
 ## v0.13.3 - credential-save and consent boundaries
 
 `deploy-and-activate` advances to `0.3.17`: save missing production credentials
@@ -365,7 +376,7 @@ names a skill and a `path` relative to this directory pointing into
 `skills/` (the canonical home). Drivers mount per the manifest -
 the manifest indirection is the contract, not a directory copy. The scenario
 file selects the bundle via `skillBundle.mode` (`full`) and pins
-`skillBundle.version` (`0.13.3`); the runner records both in every run record.
+`skillBundle.version` (`0.13.4`); the runner records both in every run record.
 
 ## Content-pin gate and updates
 
