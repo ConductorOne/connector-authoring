@@ -22,12 +22,17 @@ with a fixed seed so sync results are reproducible.
 | GET | `/v1/groups` | basic | offset |
 | GET | `/v1/groups/{groupId}/members` | basic | offset |
 | POST | `/v1/groups/{groupId}/members` | basic | — (idempotent grant) |
-| DELETE | `/v1/groups/{groupId}/members/{userId}` | basic | — (idempotent revoke) |
+| PUT | `/v1/groups/{groupId}/members/{userId}` | basic | — (idempotent grant, JSON confirmation) |
+| DELETE | `/v1/groups/{groupId}/members/{userId}` | basic | — (idempotent revoke, JSON confirmation) |
+| POST | `/v1/users` | basic | — (create or report duplicate) |
+| GET | `/v1/users/{userId}` | basic | — (single user) |
+| DELETE | `/v1/users/{userId}` | basic | — (idempotent account deletion) |
 | GET | `/v2/users` | bearer | Link header (`rel="next"`) |
 | GET | `/v2/groups` | bearer | Link header |
 | GET | `/v2/groups/{groupId}/members` | bearer | Link header |
 
-`/v1/*` returns page objects `{items, offset, limit, total}`; `/v2/*` returns
+Paginated `/v1/*` GETs return page objects `{items, offset, limit, total}`;
+the v1 writes and single-user GET return JSON objects. `/v2/*` returns
 bare JSON arrays with a `Link: <...?offset=N&limit=M>; rel="next"` header on
 every non-final page (absent on the final page).
 

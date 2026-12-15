@@ -63,7 +63,8 @@ export function loadExampleSource(source: string): Example {
   const compiled = ts.transpileModule(source, {
     compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020},
   }).outputText
-  // These are trusted, checked-in example modules; the VM collects their graph.
+  // Collect the graph from checked-in examples or caller-reviewed candidates.
+  // The caller must review source before execution; this VM is not a sandbox.
   const exports: {default?: Example} = {}
   runInNewContext(compiled, {exports, require: (module: string) => {
     if (!(module in modules)) throw new Error(`Unexpected example import: ${module}`)

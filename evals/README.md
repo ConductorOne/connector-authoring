@@ -15,7 +15,7 @@ fixture and produces a scored JSONL record with the full S0–S11 stage funnel.
 | `evals/runner/` | Runner + scorer (`run.ts` CLI, driver interfaces, stage gates) |
 | `evals/runner/drivers/` | Driver implementations — Tier-0 local/static driver; authoring contract in `drivers/README.md` |
 | `evals/scenarios/` | Scenario definitions (`tier1-directory.json`, `tier1-directory-guide-only.json`, `tier1-directory-full.json`, `pre1-directory-proceed.json`, `pre1-noiam-park.json`) |
-| `evals/skills-bundle/` | Skill-bundle mount point (v0.13.5 manifest — ten skills in `skills/`) |
+| `evals/skills-bundle/` | Skill-bundle mount point (v0.13.6 manifest — ten skills in `skills/`) |
 | `evals/results/` | JSONL run records (gitignored; `.gitkeep` committed) + the committed `baseline.json` control-group reference |
 
 ## Write-authoring candidate eval
@@ -39,6 +39,15 @@ uses the production credential set in its deterministic fixture. Neither local
 eval proves hosted review, activation, runtime-policy enforcement, or live
 provider behavior. A model-authored candidate trial is separate from CI's
 deterministic candidate regression.
+
+The executor deliberately models only the graph and HTTP/result subset used by
+these examples. This keeps the fixture deterministic, offline and runnable in CI
+without a separately installed runtime binary. It is not an implementation of
+runtime transport policy, full traversal, authentication or serialization.
+Typechecking uses the shipped declarations, while response-shape and no-retry
+guard regressions pin the assumptions exercised here. When those contracts
+change, also run the examples on the target runtime; a local harness pass alone
+cannot establish runtime compatibility.
 
 ## How to run
 

@@ -86,6 +86,27 @@ test("HTTP example and write-fixture schema references resolve locally", () => {
   }
 })
 
+test("fixture write paths declare every path parameter and basic authentication", () => {
+  const document = JSON.parse(readFileSync("evals/fixture/openapi.json", "utf8"))
+  assert.deepEqual(document.components.securitySchemes.basicAuth, {type: "http", scheme: "basic"})
+  for (const [path, methods] of [
+    ["/v1/groups/{groupId}/members/{userId}", ["put", "delete"]],
+    ["/v1/users", ["post"]],
+    ["/v1/users/{userId}", ["get", "delete"]],
+  ] as const) {
+    const item = document.paths[path]
+    for (const method of methods) {
+      const operation = item[method]
+      assert.deepEqual(operation.security, [{basicAuth: []}], `${method} ${path}: basic auth required`)
+      for (const [, name] of path.matchAll(/[{]([^}]+)[}]/g)) {
+        const parameter = [...(item.parameters ?? []), ...(operation.parameters ?? [])]
+          .find((parameter: {name: string; in: string}) => parameter.name === name && parameter.in === "path")
+        assert.equal(parameter?.required, true, `${method} ${path}: declare required ${name}`)
+      }
+    }
+  }
+})
+
 test("all JSON authoring snippets are parseable JSON", () => {
   const source = readFileSync("skills/write-connector-source/SKILL.md", "utf8")
   const snippets = [...source.matchAll(/```json\n([\s\S]*?)\n```/g)]

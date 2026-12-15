@@ -1,7 +1,7 @@
 ---
 name: diagnose-authoring-failure
 description: Use when a build, draft test, activation, or production sync fails and you need the symptom-to-cause-to-fix route. Do not use when the connector is healthy and you are verifying sync output - use verify-connector-output; do not use when updating or rolling back a healthy live connector - use update-and-rollback.
-version: 0.1.12
+version: 0.1.13
 ---
 
 # diagnose-authoring-failure
@@ -111,8 +111,8 @@ operation's status, reason, failure `grpc_code`/`error_message` and selected tar
 `left_behind` item's cleanup state. `FAILED` blocks activation; `NOT_TESTED` or
 `ACCEPTED_NOT_CONFIRMED` does not establish that the write worked.
 `TARGET_NOT_READABLE` / `PRECONDITION_NOT_MET` require correcting the named target,
-not substitution. `REFUSED_BY_C1` requires resolving approval; `WRITE_CAP_EXCEEDED`
-requires reducing the declared test's writes. Do not bypass a refusal.
+not substitution. `REFUSED_BY_C1` requires checking the per-type declared write scope.
+`WRITE_CAP_EXCEEDED` means the run hit its write-request limit; reduce the handler's requests before retesting. Do not bypass a refusal.
 A lapsed production-testing acceptance needs a fresh human decision. Runtime-floor
 and configuration-change refusals need the supported runtime/configuration repair,
 not blind retries. An infrastructure error kind names platform failure, not a

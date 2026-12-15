@@ -2,6 +2,14 @@
 
 This directory is the skill-bundle mount point for the eval harness.
 
+## v0.13.6 - form-owned consent and fixture contract precision
+
+The deployment skill defers statement wording to the trusted form instead of
+duplicating consent copy in chat. Diagnosis distinguishes declared-scope refusals
+from write-request limits. The fixture documents authenticated write operations
+and required path parameters; regressions cover those contracts and explicit
+retry suppression. The local executor's intentionally limited scope is documented.
+
 ## v0.13.5 - worked writes and per-type approval
 
 The write examples and local fixture exercise object-shaped write responses,
@@ -36,8 +44,8 @@ Contract regressions and bundle/scenario pins advance together.
 
 ## v0.13.2 - catch up merged C1 credential and write-test guidance
 
-Import the merged C1 guide, composed stage-map rules, hosted prompt guardrails
-and vendored binding-target paragraph into the canonical skills.
+Import the tenant-served guide and binding write-target constraints into the
+canonical skills.
 Sandbox credentials support development reads and writes; production credentials
 are used for final validation and activation. Production-only development needs
 a separate human-recorded decision, not chat assent or a credential save.
@@ -387,7 +395,7 @@ names a skill and a `path` relative to this directory pointing into
 `skills/` (the canonical home). Drivers mount per the manifest -
 the manifest indirection is the contract, not a directory copy. The scenario
 file selects the bundle via `skillBundle.mode` (`full`) and pins
-`skillBundle.version` (`0.13.5`); the runner records both in every run record.
+`skillBundle.version` (`0.13.6`); the runner records both in every run record.
 
 ## Content-pin gate and updates
 

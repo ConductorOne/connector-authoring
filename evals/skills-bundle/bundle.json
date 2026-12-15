@@ -1,5 +1,5 @@
 {
-  "version": "0.13.5",
+  "version": "0.13.6",
   "skills": [
     {
       "name": "author-in-app-connector",
@@ -27,9 +27,9 @@
     },
     {
       "name": "deploy-and-activate",
-      "version": "0.3.18",
+      "version": "0.3.19",
       "path": "../../skills/deploy-and-activate/SKILL.md",
-      "sha256": "2f160d69f0d5ab9ba25e2c45b185c99447d52494cf7f1f2c0f65233ab7a03595"
+      "sha256": "e40005744591742dffbecfece6158652f64361069227342b527f353f763347f4"
     },
     {
       "name": "design-access-model",
@@ -57,9 +57,9 @@
     },
     {
       "name": "diagnose-authoring-failure",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "path": "../../skills/diagnose-authoring-failure/SKILL.md",
-      "sha256": "d79a6a90e2aa630fbcc1adf82c1729ee15d4075a8cbcb995dac8710c4f21fe2b"
+      "sha256": "544ae6a1fba518c732b317c7f2268475044e5973291f58350a1ac57f67333845"
     }
   ]
 }

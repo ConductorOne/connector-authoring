@@ -123,7 +123,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ]
       }
     },
     "/v1/groups": {
@@ -288,7 +293,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ]
       },
       "put": {
         "operationId": "add-member",
@@ -304,8 +314,31 @@
               }
             }
           }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "groupId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/WriteDirectoryId"
+          }
+        },
+        {
+          "name": "userId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/WriteDirectoryId"
+          }
         }
-      }
+      ]
     },
     "/v2/users": {
       "get": {
@@ -468,16 +501,6 @@
       "delete": {
         "operationId": "delete-account",
         "summary": "Ensure a user is absent by stable directory ID",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/WriteDirectoryId"
-            }
-          }
-        ],
         "responses": {
           "200": {
             "description": "The requested user is absent, including when already deleted",
@@ -500,6 +523,48 @@
                 }
               }
             }
+          }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "userId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/WriteDirectoryId"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "get-user",
+        "summary": "Read a user by stable directory ID",
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WriteUser"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid basic auth"
+          },
+          "404": {
+            "description": "User is absent"
           }
         }
       }

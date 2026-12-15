@@ -1,7 +1,7 @@
 ---
 name: deploy-and-activate
 description: Use when creating the app, provisioning the connector, configuring credentials, deploying the instance, minting the approval, or verifying activation. Do not use when the task is source upload, building, or draft testing - use build-and-test.
-version: 0.3.18
+version: 0.3.19
 ---
 
 # deploy-and-activate
@@ -27,9 +27,9 @@ S11 = DEPLOY + HANDOFF, post-owner verification = VERIFY.
 3. Configure the selected set per Credential sets and test sequence below.
    **In-app:** use `present_connector_credentials_form`, or Details -> Settings when unavailable; human entry only, no credential-update tool.
    **BYO/external:** when permitted, call `c1_connector_service_get`, then
-   `c1_connector_service_update` out-of-band with `updateMask: "testing_config"`
-   for sandbox or `"config"` for production; keys must match `config("field-name")` in `connector.ts`.
-   Before opening a credential form, say in one sentence which field and why.
+   `c1_connector_service_update` with `updateMask: "testing_config"` for sandbox or `"config"` for production.
+   Supply values out-of-band, never in chat; keys must match `config("field-name")` in `connector.ts`.
+   Before opening a credential form, say in one sentence which field and why, naming the credential set.
    Reuse valid sets. Reopen only when fresh draft-test evidence names an `AUTH_OR_SCOPE` failure,
    an auth failure is returned in this session via `status.lastError`, changed authentication requirements apply, or a stored value fails the field's own rules. Explain that evidence first.
    GATE: every `config-schema.json` credential field present in the selected `EnvConfig.configuration` map; an empty `stringValue` deletes a secret.
@@ -102,6 +102,9 @@ credentials or adding/replacing testing credentials invalidates old acceptance.
 This is the hosted-agent workflow; the API retains existing production read-test
 behavior. Do not claim production read tests are server-refused without consent.
 Ordinary production final validation does not require development-testing consent.
+The trusted form displays the current statement for read-only or write testing.
+The person accepts that statement in the form; do not quote or paraphrase it in chat.
+Credential entry and testing consent remain separate human actions.
 
 For credential saves, wait for `CREDENTIALS_ENTERED`, re-read fresh state and deduplicate by `config_target` and that set's timestamp; rendering is not a save.
 Explicitly select credentials for development reads per the six modes above; omitted `credentials` defaults to production.
@@ -113,11 +116,6 @@ When full scope is implemented, check production `config`; request `config_targe
 Run `run_draft_test_sync` with `credentials: production` and `final_validation: true`; wait for that exact revision/installation run to PASS.
 Testing credentials with `final_validation: true` are rejected before dispatch. A sandbox PASS or a write-test result is not production final validation and cannot satisfy activation.
 After source changes, build a new revision and repeat applicable tests and production final validation. Only then deploy and mint the OWNER's approval URL.
-
-For testing credential entry or production-only development consent, show the corresponding warning verbatim; these are not ordinary production final-validation decisions:
-> C1 will run write tests with these credentials. A test is limited by what the credentials can do, not by the user or entitlement being tested: the connector's code has not been approved yet and can send any request these credentials permit. Use credentials for a non-production account.
-
-> You are allowing C1 to test this connector's write operations with your production credentials. The connector's code was written by an AI agent and has not been approved. During a test it can send any request these credentials permit, not only the test operations. C1 limits how many write requests the code can send, not what they change, and records what it asked the connector to do; it cannot see what the code sends. The test will grant and then remove *[entitlement]* for *[user]*, and may create and delete an account at *[domain]*. If a step fails, the change may remain; you will be told exactly what to remove, and C1 will not remove it later. Choose a test user and an entitlement with few members. Separate testing credentials are safer.
 
 ## Session communication
 
@@ -188,7 +186,7 @@ make no tenant/MCP tool call after mint. Host-required file/terminal writes
 - Do not call `c1_connector_authoring_list_revision_summaries` before the OWNER activates - make no tenant/MCP tool call between mint and activation; host-required file/terminal writes are excepted.
 - Do not configure with an empty `stringValue` - it deletes the secret.
 - Do not ask a human to paste secrets into agent chat.
-- Never silently reopen a credential form: first explain fresh draft-test `AUTH_OR_SCOPE`, an auth failure returned in this session via `status.lastError`, or a stored value failing its own rules.
+- Never silently reopen a credential form: first explain fresh draft-test `AUTH_OR_SCOPE`, an auth failure returned in this session via `status.lastError`, changed authentication requirements, or a stored value failing its own rules.
 - Do not skip the idempotent provision reuse.
 
 ## Blocker protocol

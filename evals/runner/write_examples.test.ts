@@ -62,7 +62,8 @@ test("membership example executes grant/revoke with parsed object responses and 
   await runGraph(group.provisioning.revoke, {grant: {entitlement, principal}}, base)
   assert.ok(!(await members(base)).includes("user-023"))
   await runGraph(group.provisioning.revoke, {grant: {entitlement, principal}}, base)
-  // Exercise the unchanged paginated reads through the same source callbacks.
+  // Exercise the user projection callback on the deliberately unscoped three-row
+  // fixture sample. This checks mapping, not pagination continuation.
   const users = await runGraph(example.resourceTypes.find(type => type.id === "user")!.resources, {}, base)
   assert.ok(Array.isArray(users) && users.length === 3)
   const capabilities = JSON.parse(readFileSync("examples/http-membership/capabilities.json", "utf8"))
@@ -114,19 +115,26 @@ test("write-authoring eval checks per-type declarations, behavior and failed evi
   }
 })
 
-test("a failed inverse leaves the membership readable and does not silently retry", async t => {
+test("the local executor rejects writes without explicit retry suppression before HTTP", async () => {
+  const grant = loadExample("http-membership").resourceTypes.find(type => type.id === "group")!.provisioning!.grant!
+  const node = grant.nodes![0]
+  for (const retry of [undefined, true]) {
+    const unsafe = {...grant, nodes: [{...node, run: (args: Record<string, unknown>) =>
+      ({...node.run(args), retry})}]}
+    await assert.rejects(runGraph(unsafe, {entitlement, principal}, "http://127.0.0.1:1"),
+      /Example writes must disable retries/)
+  }
+})
+
+test("a failed inverse leaves the membership readable for explicit cleanup", async t => {
   const base = await fixture(t)
   const provisioning = loadExample("http-membership").resourceTypes.find(type => type.id === "group")!.provisioning!
   await runGraph(provisioning.grant!, {entitlement, principal}, base)
   const revoke = provisioning.revoke!
   const node = revoke.nodes![0]
-  let calls = 0
-  const failed = {...revoke, nodes: [{...node, run: (args: Record<string, unknown>) => {
-    calls++
-    return {...node.run(args), query: {fail_revoke: "true"}}
-  }}]}
+  const failed = {...revoke, nodes: [{...node, run: (args: Record<string, unknown>) =>
+    ({...node.run(args), query: {fail_revoke: "true"}})}]}
   await assert.rejects(runGraph(failed, {grant: {entitlement, principal}}, base), /HTTP 503.*fixture revoke failed/)
-  assert.equal(calls, 1)
   assert.ok((await members(base)).includes("user-023"))
   // An explicit operator cleanup is separate from retrying an uncertain inverse.
   await request(base, "/v1/groups/group-001/members/user-023", "DELETE")

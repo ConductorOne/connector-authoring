@@ -16,7 +16,7 @@ const execFileAsync = promisify(execFile)
 const RUN = "evals/runner/run.ts"
 const BUNDLE = "evals/skills-bundle/bundle.json"
 const SKILLS = ["author-in-app-connector", "read-authoring-contract", "write-connector-source", "build-and-test", "deploy-and-activate", "design-access-model", "source-openapi-spec", "verify-connector-output", "update-and-rollback", "diagnose-authoring-failure"]
-const VERSION = "0.13.5"
+const VERSION = "0.13.6"
 
 test("credential guidance preserves server-derived modes and human-only production consent", () => {
   const deploy = readFileSync("skills/deploy-and-activate/SKILL.md", "utf8").replace(/\s+/g, " ")
@@ -41,8 +41,8 @@ test("credential guidance preserves server-derived modes and human-only producti
     "wait for the person's confirmation action, not `CREDENTIALS_ENTERED`",
     "chat assent and an agent API call are not recorded acceptance, nor is a credential save",
     "Ordinary production final validation does not require development-testing consent",
-    "For testing credential entry or production-only development consent",
-    "these are not ordinary production final-validation decisions",
+    "The trusted form displays the current statement for read-only or write testing",
+    "do not quote or paraphrase it in chat",
     "Explicitly select credentials for development reads per the six modes above",
     "Write tests accept no credential selector: C1 chooses the set",
     "`c1_connector_service_get`, then `c1_connector_service_update`",
