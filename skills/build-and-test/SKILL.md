@@ -1,7 +1,7 @@
 ---
 name: build-and-test
 description: Use when uploading draft source, building a bundle, or running and awaiting a draft test sync. Do not use when the task is app/connector provisioning or activation - use deploy-and-activate.
-version: 0.3.14
+version: 0.3.15
 ---
 
 # build-and-test
@@ -49,7 +49,7 @@ later source/build/test increments = EXPAND. See `author-in-app-connector`'s tab
    `RUN_STATE_SUCCEEDED`; the successful run returns the immutable
    `revision_id`. STOP if the build fails - fix the source and rebuild with
    a fresh `run_id`; never reuse a failed run's id.
-4. Draft test: call `c1_connector_authoring_run_draft_test_sync` with
+4. Draft read test: call `c1_connector_authoring_run_draft_test_sync` with
    `credentials: testing` and `final_validation: false` for development reads
    (accepted production-only modes follow deploy-and-activate). Capture
    `test_run_id`, then wait for the completion notification if your host provides
@@ -69,26 +69,24 @@ later source/build/test increments = EXPAND. See `author-in-app-connector`'s tab
    apply the Blocker protocol before fixing or rerunning with a FRESH
    `test_run_id`; never re-mint on a failed run.
 5. Re-run-from-correct-step rules: a failed build re-runs from the build
-   step; a failed test re-runs from the test step; never re-mint a draft or
+   step; read tests may be rerun from the test step. Never re-mint a draft or
    re-upload the whole set unless the source set changed.
 
 ## Write tests and production final validation
 
 For declared writes, call `c1_connector_authoring_run_draft_write_test`. C1 chooses
 stored testing credentials first, otherwise valid human production-write
-acceptance; read-only consent cannot satisfy this boundary. Follow binding
-target constraints and refusal reasons; never bypass a refusal by changing
-credentials or targets silently. Capture `test_run_id` and reuse step 4's
+acceptance; read-only consent cannot satisfy this boundary. Follow binding target constraints and refusal reasons;
+never bypass a refusal by changing credentials or targets silently. Capture `test_run_id` and reuse step 4's
 evidence-wait protocol only, not its read-verdict gate: hosted sessions with
 notifications wait without polling; direct API callers query the full evidence
 key until `state=COMPLETE` or `EXPIRED`, within the same 5-10s/~10-poll bound.
-At the bound, report pending; never redispatch an outstanding write test. Stop on EXPIRED, not as a passing result.
-Read tests do not prove writes. When the full scope is implemented, follow
-deploy-and-activate's production final validation: `credentials: production`,
-`final_validation: true`, matching revision/installation PASS and accepted or
-owner-judgment verdict before deploy/mint. Testing final validation is rejected.
-After source changes, build a new revision and repeat the applicable tests and
-production final validation. Agents initiate/retry tests, not the tenant owner.
+At the bound, report pending; never redispatch an outstanding write test.
+A write timeout, expiry or ambiguous result may mean the provider changed. STOP,
+report the uncertainty and ask for provider-state verification before any new write test.
+Do not rerun a write test or its inverse to find out what happened; verify provider state first.
+Read tests do not prove writes. After source changes, build a new revision; follow deploy-and-activate's production final-validation gate for the complete scope.
+Agents initiate/retry read tests, not the tenant owner.
 
 ## Write-test targets
 
@@ -115,6 +113,8 @@ reason, read-back outcome and `left_behind`, plus selected targets, actual outco
 A run-level PASS with NOT_TESTED operations does not prove those operations worked;
 report the blocker and cleanup status. Connector-reported confirmation is not
 independent verification of vendor state. Report every leftover and required human cleanup; never promise later automatic removal.
+Ask the person or vendor admin to verify each leftover and say what they want done.
+Discuss keeping or resetting only in a confirmed-disposable sandbox; do not assume either choice.
 
 ## S3b: operation review
 
@@ -140,7 +140,7 @@ requires `CONNECTOR_TEST_RUN_RESULT_PASS` on matching evidence, with verdict
 | `setup_blocked` | Stop; resolve the named tenant/vendor setup or runtime dependency before retesting. |
 | `infrastructure_failure` | Stop; resolve the infrastructure failure. Never call it connector acceptance. |
 | missing | Stop; the evidence has no recorded verdict and cannot satisfy activation. |
-| `state=EXPIRED` (evidence state, not a verdict) | Stop; run a fresh draft test for the same revision before deploy or mint. |
+| `state=EXPIRED` (evidence state, not a verdict) | Read tests may be rerun for the same revision before deploy or mint. For writes, stop and report the uncertainty; verify provider state before any new write test. |
 
 When model judging is enabled for the tenant, C1 judges external-provenance
 evidence too, without attesting independence from the external author.

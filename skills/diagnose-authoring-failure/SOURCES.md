@@ -2,6 +2,8 @@
 
 The tenant-served guide and returned write evidence determine refusal routing,
 operation failures and human cleanup; the local failed-write fixture is synthetic.
+A vendor leftover is not itself a platform failure. Missing or unrecorded write
+results are the separate platform-outcome gap; verify provider state before reruns.
 
 Read the tenant's MCP-served authoring guide at S0; it takes precedence over
 static documentation. Internal design discussion informed the symptom-first

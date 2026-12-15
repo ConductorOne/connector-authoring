@@ -2,6 +2,16 @@
 
 This directory is the skill-bundle mount point for the eval harness.
 
+## v0.13.7 - write-outcome verification and human handoff
+
+Read tests may be rerun; write timeout, expiry or ambiguous outcomes require
+provider-state verification before another write test or inverse. Report
+leftovers, ask the person or vendor admin to verify each one and say what they
+want done, and discuss keep/reset only for confirmed-disposable sandboxes.
+A leftover is not itself a platform failure; missing or unrecorded results are
+the separate platform-outcome gap. Build/test and diagnosis skills, examples,
+content pins and contract regressions advance together.
+
 ## v0.13.6 - form-owned consent and fixture contract precision
 
 The deployment skill defers statement wording to the trusted form instead of
@@ -395,7 +405,7 @@ names a skill and a `path` relative to this directory pointing into
 `skills/` (the canonical home). Drivers mount per the manifest -
 the manifest indirection is the contract, not a directory copy. The scenario
 file selects the bundle via `skillBundle.mode` (`full`) and pins
-`skillBundle.version` (`0.13.6`); the runner records both in every run record.
+`skillBundle.version` (`0.13.7`); the runner records both in every run record.
 
 ## Content-pin gate and updates
 

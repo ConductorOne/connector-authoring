@@ -60,7 +60,7 @@ the person's recorded write scope and targets govern.
 
 Expect the user to appear in the group's grants after grant and disappear
 after revoke. Inspect both results, read-backs and `left_behind` even on PASS.
-If the grant remains, have the operator verify and remove that test membership.
+Ask the person or vendor admin to verify every leftover and say what they want done before continuing.
 A `NOT_TESTED` result such as `TARGET_NOT_READABLE` is not proof of a write.
 Complete production final validation separately before owner approval.
 
