@@ -1,0 +1,143 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Fictional Directory API",
+    "version": "1.0.0",
+    "description": "Example contract only; directory.example is not a hosted test service."
+  },
+  "servers": [{ "url": "https://directory.example" }],
+  "security": [{ "basicAuth": [] }],
+  "paths": {
+    "/v1/users": {
+      "get": {
+        "operationId": "users",
+        "summary": "List users",
+        "parameters": [
+          { "$ref": "#/components/parameters/Offset" },
+          { "$ref": "#/components/parameters/Limit" }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of users",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/UserPage" } }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "create-account",
+        "summary": "Create a passwordless account or report an existing login without changing it",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "name"],
+                "properties": {
+                  "email": { "type": "string", "format": "email" },
+                  "name": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "created is true only for a new, synchronously created account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["created", "user"],
+                  "properties": {
+                    "created": { "type": "boolean" },
+                    "user": { "$ref": "#/components/schemas/User" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/users/{userId}": {
+      "delete": {
+        "operationId": "delete-account",
+        "summary": "Ensure a user is absent by stable directory ID",
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/DirectoryId" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested user is absent, including when already deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["id", "absent"],
+                  "properties": {
+                    "id": { "$ref": "#/components/schemas/DirectoryId" },
+                    "absent": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "basicAuth": { "type": "http", "scheme": "basic" }
+    },
+    "parameters": {
+      "Offset": {
+        "name": "offset",
+        "in": "query",
+        "schema": { "type": "integer", "minimum": 0, "default": 0 }
+      },
+      "Limit": {
+        "name": "limit",
+        "in": "query",
+        "schema": { "type": "integer", "minimum": 1, "default": 100 }
+      }
+    },
+    "schemas": {
+      "DirectoryId": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+      "User": {
+        "type": "object",
+        "required": ["id", "name", "email", "active"],
+        "properties": {
+          "id": { "$ref": "#/components/schemas/DirectoryId" },
+          "name": { "type": "string" },
+          "email": { "type": "string" },
+          "active": { "type": "boolean" }
+        }
+      },
+      "PageMetadata": {
+        "type": "object",
+        "required": ["offset", "limit", "total"],
+        "properties": {
+          "offset": { "type": "integer", "minimum": 0 },
+          "limit": { "type": "integer", "minimum": 1 },
+          "total": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "UserPage": {
+        "allOf": [
+          { "$ref": "#/components/schemas/PageMetadata" },
+          {
+            "type": "object",
+            "required": ["items"],
+            "properties": {
+              "items": { "type": "array", "items": { "$ref": "#/components/schemas/User" } }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

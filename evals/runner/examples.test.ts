@@ -17,7 +17,7 @@ function json<T>(example: string, file: string): T {
 }
 
 test("HTTP and OAuth examples keep config names, secret flags and full-URL metadata aligned", () => {
-  for (const example of ["http", "oauth-client-credentials", "http-membership"]) {
+  for (const example of ["http", "oauth-client-credentials", "http-membership", "http-accounts"]) {
     const ui = json<{fields: ConfigField[]}>(example, "config-schema.json")
     const runtime = json<{runtime: {config_schema: {fields: RuntimeField[]}}}>(example, "runtime-schema.json")
     const source = readFileSync(join("examples", example, "connector.ts"), "utf8")
@@ -74,7 +74,7 @@ test("OAuth skeleton has one URL input, derived auth endpoints, a bare host ref 
 })
 
 test("HTTP example and write-fixture schema references resolve locally", () => {
-  for (const path of ["examples/http-membership/openapi.json", "evals/fixture/openapi.json"]) {
+  for (const path of ["examples/http-membership/openapi.json", "examples/http-accounts/openapi.json", "evals/fixture/openapi.json"]) {
     const document = JSON.parse(readFileSync(path, "utf8"))
     for (const match of JSON.stringify(document).matchAll(new RegExp('[$]ref":"#/([^"]+)"', "g"))) {
       let value: unknown = document
@@ -105,6 +105,12 @@ test("fixture write paths declare every path parameter and basic authentication"
       }
     }
   }
+})
+
+test("account example's sole read projection is typed to its stable user ID", () => {
+  const {operations} = json<{operations: Operation[]}>("http-accounts", "reviewed-ops.json")
+  assert.deepEqual(operations.map(operation => [operation.operation_id, operation.resource_type, operation.output_slice, operation.id_path]),
+    [["users", "user", "items", "id"]])
 })
 
 test("all JSON authoring snippets are parseable JSON", () => {

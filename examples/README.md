@@ -8,6 +8,7 @@ stands alone. The `.example` hosts are fictional; no live API is included.
 | [Static](./static/) | Map local users, groups, roles and grants. Compile only; no hosted test contract. |
 | [HTTP directory](./http/) | Sync users, groups and memberships with basic auth and offset pagination. Listing grants does not change membership. |
 | [Group membership](./http-membership/) | Grant and revoke access to an existing group, then check membership. |
+| [Account lifecycle](./http-accounts/) | Create a passwordless user, handle duplicates and delete by returned ID. |
 | [OAuth client credentials](./oauth-client-credentials/) | Sync users with a token URL and audience derived from one base URL. |
 
 ## Choose a credential flow
