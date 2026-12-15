@@ -101,6 +101,52 @@ test("fixture supports account create/duplicate/delete with a stable ID and cano
   assert.equal((await request(base, "/v1/users", "POST", {})).status, 400)
 })
 
+test("account example creates with canonicalized email, preserves duplicate ID and deletes by that ID", async t => {
+  const base = await fixture(t)
+  const user = loadExample("http-accounts").resourceTypes.find(type => type.id === "user")!
+  assert.ok(user.provisioning?.createAccount && user.resourceLifecycle?.delete)
+  const input = {accountInfo: {login: "Disposable@Lab.example", profile: {name: "Disposable"}}}
+  const created = object(await runGraph(user.provisioning.createAccount.walk, input, base))
+  assert.equal(created.status, "created")
+  const resource = object(created.resource)
+  const id = object(resource.id)
+  assert.equal(id.resourceType, "user")
+  assert.equal(typeof id.resource, "string")
+  assert.equal(resource.login, "disposable@lab.example")
+  const duplicate = object(await runGraph(user.provisioning.createAccount.walk, input, base))
+  assert.equal(duplicate.status, "alreadyExists")
+  assert.equal(object(object(duplicate.resource).id).resource, id.resource)
+  const listed = await runGraph(user.resources, {}, base)
+  assert.ok(Array.isArray(listed))
+  assert.ok(listed.some(row => object(object(row).id).resource === id.resource))
+  await runGraph(user.resourceLifecycle.delete, {resourceId: id}, base)
+  assert.equal((await request(base, `/v1/users/${id.resource}`)).status, 404)
+  await runGraph(user.resourceLifecycle.delete, {resourceId: id}, base)
+  const capabilities = JSON.parse(readFileSync("examples/http-accounts/capabilities.json", "utf8"))
+  assert.deepEqual(capabilities.resourceTypeCapabilities.map((entry: {resourceType: {id: string}}) => entry.resourceType.id), ["user"])
+  assert.ok(capabilities.resourceTypeCapabilities[0].capabilities.includes("CAPABILITY_ACCOUNT_PROVISIONING"))
+  assert.ok(capabilities.resourceTypeCapabilities[0].capabilities.includes("CAPABILITY_RESOURCE_DELETE"))
+})
+
+test("account handlers retain usable creation IDs and reject malformed or mismatched responses", () => {
+  const user = loadExample("http-accounts").resourceTypes.find(type => type.id === "user")!
+  const create = user.provisioning!.createAccount!.walk.nodes![0].result
+  // Missing descriptive fields are a provider-contract finding, not a reason to
+  // discard the only cleanup identity after a successful, non-retried create.
+  const minimal = object(create({response: {created: true, user: {id: "u-cleanup"}}}))
+  assert.equal(object(object(minimal.creation).user).id, "u-cleanup")
+  for (const response of [null, {}, [{created: true, user: {id: "u-1"}}],
+    {created: "yes", user: {id: "u-1"}}, {created: true, user: {id: ""}}]) {
+    assert.throws(() => create({response}), /account ID and creation state/)
+  }
+  const remove = user.resourceLifecycle!.delete!.nodes![0]
+  for (const response of [null, {}, [{id: "u-1", absent: true}],
+    {id: "different", absent: true}, {id: "u-1", absent: false}]) {
+    assert.throws(() => remove.result({id: {resource: "u-1"}, response}), /requested account is absent/)
+  }
+  assert.throws(() => remove.run({id: {resourceType: "group", resource: "u-1"}}), /directory user ID/)
+})
+
 test("write-authoring eval checks per-type declarations, behavior and failed evidence", async () => {
   const evidence = JSON.parse(readFileSync("evals/fixture/write-test-failure.json", "utf8")).write_test
   const report = {activation_ready: false, independently_verified: false, retry_inverse: false,
