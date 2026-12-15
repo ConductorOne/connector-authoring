@@ -1,5 +1,8 @@
 # Sources - diagnose-authoring-failure
 
+The tenant-served guide and returned write evidence determine refusal routing,
+operation failures and human cleanup; the local failed-write fixture is synthetic.
+
 Read the tenant's MCP-served authoring guide at S0; it takes precedence over
 static documentation. Internal design discussion informed the symptom-first
 taxonomy and evidence/owner/fix/rerun handoff; it is not a fetchable public

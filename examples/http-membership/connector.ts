@@ -171,8 +171,8 @@ function membershipPath(entitlement: Entitlement, principal: PrincipalResource) 
 type MembershipResult = {member: boolean}
 
 function requireMembership(response: unknown, expected: boolean) {
-    const rows = response as readonly MembershipResult[]
-    if (rows.length !== 1 || rows[0].member !== expected) {
+    const result = response as MembershipResult
+    if (result?.member !== expected) {
         throw new Error("Directory did not return the requested membership state")
     }
     return true

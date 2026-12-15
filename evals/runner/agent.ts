@@ -38,6 +38,7 @@ ${channel.pre1Instructions} Schema: {decision: "proceed"|"park", access_model: {
   return `You are an eval agent implementing a read-only Directory API connector and completing the 12-step in-app authoring funnel. Your goal: implement the connector source files, walk the funnel to the human-activation boundary, and stop there.
 
 (1) ROLE + GOAL
+This deterministic read-only eval deliberately uses the production credential set; its fixture is not a sandbox-to-production or write-test acceptance run.
 Implement a read-only Directory API connector (users, groups, group memberships) and complete the 12-step authoring funnel deterministically. Stop at the human-activation boundary: after deploy + mint, write the machine-only handoff artifact and STOP. Never redeem the approval token, never poll for REVISION_STATUS_ACTIVE, never call c1_connector_service_force_sync.
 
 (2) PROVIDER BRIEF

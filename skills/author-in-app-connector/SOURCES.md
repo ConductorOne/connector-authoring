@@ -1,8 +1,8 @@
 # Sources - author-in-app-connector
 
-The C1 vendored orchestrator's binding write-target paragraph is retained.
+Binding write-target constraints are retained alongside the explicit write-test tool.
 Credential selection and production final-validation ordering follow the
-tenant-served guide and its composed stage map; consult deploy-and-activate
+tenant-served guide; consult deploy-and-activate
 for the human-only production testing consent and server-derived modes.
 
 Read the tenant's MCP-served authoring guide at S0; it takes precedence over

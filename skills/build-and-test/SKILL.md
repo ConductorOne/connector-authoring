@@ -1,7 +1,7 @@
 ---
 name: build-and-test
 description: Use when uploading draft source, building a bundle, or running and awaiting a draft test sync. Do not use when the task is app/connector provisioning or activation - use deploy-and-activate.
-version: 0.3.13
+version: 0.3.14
 ---
 
 # build-and-test
@@ -111,7 +111,7 @@ rather than knowingly dispatching an invalid target. Pass named targets through
 
 Production-only tests still require the separate recorded consent and its
 named scope/targets. After the evidence wait above, report each operation's status,
-reason, read-back outcome and `left_behind`, plus selected targets and actual outcomes.
+reason, read-back outcome and `left_behind`, plus selected targets, actual outcomes and failure code/message.
 A run-level PASS with NOT_TESTED operations does not prove those operations worked;
 report the blocker and cleanup status. Connector-reported confirmation is not
 independent verification of vendor state. Report every leftover and required human cleanup; never promise later automatic removal.

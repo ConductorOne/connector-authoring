@@ -63,6 +63,22 @@ asserted by `verify.sh`:
    replay header) and `200` with `X-Idempotency-Replay: true` on a replay of
    an existing membership. Unknown users return `400`.
 
+## Write example surface
+
+The authenticated v1 fixture also supports bodyless `PUT`/`DELETE` on
+`/v1/groups/{groupId}/members/{userId}`, returning `{"member":true|false}`,
+and account `POST /v1/users` / `DELETE /v1/users/{userId}`, returning
+`{created,user}` / `{id,absent}`. Creates canonicalize email case and return the
+existing stable ID on duplicates. The updated membership DELETE returns JSON
+with status 200 (rather than the historical empty 204).
+`GET /v1/users/{userId}` supports read-back; created users also appear in lists.
+For failure testing only, `?fail_revoke=true` makes membership DELETE return 503
+without removing the membership. All state belongs to one local fixture process.
+
+`write-test-failure.json` is a synthetic evidence input for the write-authoring
+eval: grant confirmed by the connector, revoke failed with code/message, and a
+membership requiring human cleanup. It is not hosted test evidence.
+
 ## Run locally
 
 ```bash

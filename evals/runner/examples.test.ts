@@ -6,6 +6,7 @@ import {join} from "node:path"
 type ConfigField = {
   name: string
   isSecret?: boolean
+  placeholder?: string
   stringField: {suggestedValue?: string; rules: {isRequired: boolean; wellKnown?: string}}
 }
 type RuntimeField = {name: string; type: string; required: boolean; is_secret?: boolean}
@@ -16,7 +17,7 @@ function json<T>(example: string, file: string): T {
 }
 
 test("HTTP and OAuth examples keep config names, secret flags and full-URL metadata aligned", () => {
-  for (const example of ["http", "oauth-client-credentials"]) {
+  for (const example of ["http", "oauth-client-credentials", "http-membership"]) {
     const ui = json<{fields: ConfigField[]}>(example, "config-schema.json")
     const runtime = json<{runtime: {config_schema: {fields: RuntimeField[]}}}>(example, "runtime-schema.json")
     const source = readFileSync(join("examples", example, "connector.ts"), "utf8")
@@ -32,20 +33,24 @@ test("HTTP and OAuth examples keep config names, secret flags and full-URL metad
     assert.ok(base)
     assert.equal(base.stringField.rules.wellKnown, "WELL_KNOWN_STRING_URI")
     assert.equal(base.stringField.rules.isRequired, true)
-    const url = new URL(base.stringField.suggestedValue!)
+    const proposedUrl = base.stringField.suggestedValue ?? base.placeholder
+    assert.ok(proposedUrl, `${example}: require a full-URL suggestion or placeholder`)
+    const url = new URL(proposedUrl)
     assert.equal(url.protocol, "https:")
-    assert.equal(url.origin, base.stringField.suggestedValue)
+    assert.equal(url.origin, proposedUrl)
   }
 })
 
 test("every HTTP projection is typed, including the child user membership projection", () => {
-  const {operations} = json<{operations: Operation[]}>("http", "reviewed-ops.json")
-  assert.deepEqual(operations.map(operation => [operation.operation_id, operation.resource_type]), [
-    ["users", "user"], ["groups", "group"], ["group-members", "user"],
-  ])
-  for (const operation of operations) {
-    assert.equal(operation.output_slice, "items")
-    assert.ok(operation.id_path)
+  for (const example of ["http", "http-membership"]) {
+    const {operations} = json<{operations: Operation[]}>(example, "reviewed-ops.json")
+    assert.deepEqual(operations.map(operation => [operation.operation_id, operation.resource_type]), [
+      ["users", "user"], ["groups", "group"], ["group-members", "user"],
+    ])
+    for (const operation of operations) {
+      assert.equal(operation.output_slice, "items")
+      assert.ok(operation.id_path)
+    }
   }
 })
 
@@ -66,6 +71,19 @@ test("OAuth skeleton has one URL input, derived auth endpoints, a bare host ref 
   const spec = json<{components: {schemas: Record<string, {properties: Record<string, {items?: {$ref: string}}>; required: string[]}>}}>(example, "openapi.json")
   assert.equal(spec.components.schemas.UserPage.properties.items.items?.$ref, "#/components/schemas/User")
   assert.ok(spec.components.schemas.User.required.includes(operations[0].id_path))
+})
+
+test("HTTP example and write-fixture schema references resolve locally", () => {
+  for (const path of ["examples/http-membership/openapi.json", "evals/fixture/openapi.json"]) {
+    const document = JSON.parse(readFileSync(path, "utf8"))
+    for (const match of JSON.stringify(document).matchAll(new RegExp('[$]ref":"#/([^"]+)"', "g"))) {
+      let value: unknown = document
+      for (const segment of match[1].split("/")) {
+        assert.ok(value && typeof value === "object" && segment in value, `${path}: unresolved ${match[1]}`)
+        value = (value as Record<string, unknown>)[segment]
+      }
+    }
+  }
 })
 
 test("all JSON authoring snippets are parseable JSON", () => {

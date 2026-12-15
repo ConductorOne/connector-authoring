@@ -3,8 +3,8 @@
 The "Credential sets and test sequence" guidance is imported from the C1
 tenant-served guide: sandbox-first entry, separate recorded production-only
 consent, the six server-derived `test_credential_mode` values, and production
-final validation. The hosted prompt suffix supplies the trusted-form handoff
-and per-set wake handling; no private consent fields are inferred.
+final validation. The tenant-served guide supplies the trusted-form handoff,
+credential warnings and per-set wake handling; no private consent fields are inferred.
 Credential saves wait for `CREDENTIALS_ENTERED`; production-testing acceptance
 waits for the person's separate confirmation. The write-test API has no credential
 selector; explicit credential selection applies to development reads only.

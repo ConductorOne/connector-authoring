@@ -73,6 +73,57 @@
             "description": "Missing or invalid basic auth"
           }
         }
+      },
+      "post": {
+        "operationId": "create-account",
+        "summary": "Create a passwordless account or report an existing login without changing it",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "name"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "created is true only for a new, synchronously created account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "created",
+                    "user"
+                  ],
+                  "properties": {
+                    "created": {
+                      "type": "boolean"
+                    },
+                    "user": {
+                      "$ref": "#/components/schemas/WriteUser"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/groups": {
@@ -224,36 +275,34 @@
     },
     "/v1/groups/{groupId}/members/{userId}": {
       "delete": {
-        "summary": "Remove a group member (idempotent)",
-        "security": [
-          {
-            "basicAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "groupId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
+        "operationId": "remove-member",
+        "summary": "Ensure the user does not belong to the group",
         "responses": {
-          "204": {
-            "description": "Membership removed (or already absent)"
-          },
-          "401": {
-            "description": "Missing or invalid basic auth"
+          "200": {
+            "description": "Not a member, including when already absent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WriteMembership"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "add-member",
+        "summary": "Ensure the user belongs to the group",
+        "responses": {
+          "200": {
+            "description": "Member, including when already present",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WriteMembership"
+                }
+              }
+            }
           }
         }
       }
@@ -414,6 +463,46 @@
           }
         }
       }
+    },
+    "/v1/users/{userId}": {
+      "delete": {
+        "operationId": "delete-account",
+        "summary": "Ensure a user is absent by stable directory ID",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/WriteDirectoryId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested user is absent, including when already deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "absent"
+                  ],
+                  "properties": {
+                    "id": {
+                      "$ref": "#/components/schemas/WriteDirectoryId"
+                    },
+                    "absent": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -507,6 +596,155 @@
             "type": "integer"
           }
         }
+      },
+      "WriteDirectoryId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]+$"
+      },
+      "WriteMembership": {
+        "type": "object",
+        "required": [
+          "member"
+        ],
+        "properties": {
+          "member": {
+            "type": "boolean"
+          }
+        }
+      },
+      "WriteUser": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "email",
+          "active"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/WriteDirectoryId"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "WriteGroup": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/WriteDirectoryId"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "WriteMember": {
+        "type": "object",
+        "required": [
+          "userId"
+        ],
+        "properties": {
+          "userId": {
+            "$ref": "#/components/schemas/WriteDirectoryId"
+          }
+        }
+      },
+      "WritePageMetadata": {
+        "type": "object",
+        "required": [
+          "offset",
+          "limit",
+          "total"
+        ],
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "WriteUserPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WritePageMetadata"
+          },
+          {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WriteUser"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "WriteGroupPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WritePageMetadata"
+          },
+          {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WriteGroup"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "WriteMemberPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WritePageMetadata"
+          },
+          {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WriteMember"
+                }
+              }
+            }
+          }
+        ]
       }
     }
   }

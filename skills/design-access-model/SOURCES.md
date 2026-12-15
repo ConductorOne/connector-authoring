@@ -1,5 +1,8 @@
 # Sources - design-access-model
 
+The tenant-served guide limits custom writes to grant/revoke and user account
+create/delete. Prefer paired directions; missing inverses remain human-owned.
+
 The resource/trait mapping, stable-ID rules, entitlement definitions, grant
 source map, provisioning scope, and compatibility table were informed by
 internal design discussion. That discussion is not a fetchable public source;

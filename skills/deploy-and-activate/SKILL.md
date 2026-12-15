@@ -1,7 +1,7 @@
 ---
 name: deploy-and-activate
 description: Use when creating the app, provisioning the connector, configuring credentials, deploying the instance, minting the approval, or verifying activation. Do not use when the task is source upload, building, or draft testing - use build-and-test.
-version: 0.3.17
+version: 0.3.18
 ---
 
 # deploy-and-activate
@@ -25,7 +25,7 @@ S11 = DEPLOY + HANDOFF, post-owner verification = VERIFY.
    already exists under the app, reuse it. GATE: non-empty `connector_id`.
    STOP if empty.
 3. Configure the selected set per Credential sets and test sequence below.
-   **In-app:** human entry only; the specialist has no credential-update tool.
+   **In-app:** use `present_connector_credentials_form`, or Details -> Settings when unavailable; human entry only, no credential-update tool.
    **BYO/external:** when permitted, call `c1_connector_service_get`, then
    `c1_connector_service_update` out-of-band with `updateMask: "testing_config"`
    for sandbox or `"config"` for production; keys must match `config("field-name")` in `connector.ts`.
@@ -61,7 +61,7 @@ one sentence that production credentials come later, for final validation and
 activation. Never collect secrets in chat, source files, generic forms or model
 arguments. On web use `present_connector_credentials_form` with `catalog_id` and
 `config_target: testing` (the default). Entry saves `testing_config`, separately
-from production `config`. The same testing set supports read and write tests.
+from production `config`. The same testing set supports read and write tests. Never store production-only credentials as testing credentials.
 Read the selected EnvConfig's configuration keys, not redacted secret values,
 to determine which fields are saved. Do not reopen a valid production set
 merely because the person saved testing credentials.
@@ -109,15 +109,15 @@ Write tests accept no credential selector: C1 chooses the set. Follow build-and-
 
 ### Production final validation
 
-When the complete scope is implemented, check production `config`. Request
-`config_target: production` only if it is missing or invalid; explain why it is
-needed. Run `run_draft_test_sync` with `credentials: production` and
-`final_validation: true`, and wait for that exact run to PASS for this revision
-and installation. Testing credentials with `final_validation: true` are rejected
-before dispatch. A sandbox PASS or a write-test result is not production final
-validation and cannot satisfy activation. After source changes, build a new
-revision and repeat the applicable tests and production final validation.
-Only then deploy and mint an approval URL for the tenant owner.
+When full scope is implemented, check production `config`; request `config_target: production` only if missing or invalid and explain why.
+Run `run_draft_test_sync` with `credentials: production` and `final_validation: true`; wait for that exact revision/installation run to PASS.
+Testing credentials with `final_validation: true` are rejected before dispatch. A sandbox PASS or a write-test result is not production final validation and cannot satisfy activation.
+After source changes, build a new revision and repeat applicable tests and production final validation. Only then deploy and mint the OWNER's approval URL.
+
+For testing credential entry or production-only development consent, show the corresponding warning verbatim; these are not ordinary production final-validation decisions:
+> C1 will run write tests with these credentials. A test is limited by what the credentials can do, not by the user or entitlement being tested: the connector's code has not been approved yet and can send any request these credentials permit. Use credentials for a non-production account.
+
+> You are allowing C1 to test this connector's write operations with your production credentials. The connector's code was written by an AI agent and has not been approved. During a test it can send any request these credentials permit, not only the test operations. C1 limits how many write requests the code can send, not what they change, and records what it asked the connector to do; it cannot see what the code sends. The test will grant and then remove *[entitlement]* for *[user]*, and may create and delete an account at *[domain]*. If a step fails, the change may remain; you will be told exactly what to remove, and C1 will not remove it later. Choose a test user and an entitlement with few members. Separate testing credentials are safer.
 
 ## Session communication
 

@@ -57,8 +57,10 @@ The connector declares a graph:
    envelope, matching `output_slice: "items"` in `reviewed-ops.json`.
    The hosted runtime executes requests and advances pages; `result({response})`
    receives each page's records array, not the page envelope, so it maps
-   `response` directly. Without `itemsPath`, an object body becomes one record
-   rather than extracting its `items` array. The runtime does not derive
+   `response` directly. For paginated requests without `itemsPath`, an object body
+   becomes one record rather than extracting its `items` array. Non-paginated
+   requests pass the parsed body itself to `result`, not a one-element array.
+   The runtime does not derive
    `itemsPath` from `output_slice`; declare both.
    v2 requires an explicit stopping condition: this example uses
    `totalPath: ["total"]` with `pageSize: 100` (and the response's `limit`

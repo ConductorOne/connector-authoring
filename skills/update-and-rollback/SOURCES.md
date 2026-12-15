@@ -1,9 +1,10 @@
 # Sources - update-and-rollback
 
 On-update credential posture follows the tenant-served guide's
-`get_revision_summary.test_credential_mode` rules and the hosted prompt suffix:
+`get_revision_summary.test_credential_mode` rules:
 reuse valid sets, never reconstruct private consent, and repeat production
-final validation after source changes.
+final validation after source changes. Rollback restores the target revision's
+approved write scope, not a new approval inferred from the source.
 
 Read the tenant's MCP-served authoring guide at S0; it takes precedence over
 static documentation. Internal design discussion informed the update and

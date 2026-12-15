@@ -4,6 +4,10 @@ This fictional Directory API extends the [sync-only example](../http/) with
 **grant and revoke**, not group creation or deletion. Use the six files here
 together. No server or credentials are included.
 
+Local regression coverage executes these handlers against the isolated HTTP
+fixture with parsed object responses, read-back and a failed inverse:
+`npm run eval:test`. This is not a hosted-runtime or live-provider test.
+
 ## Contract
 
 Use the [directory's basic auth, page envelope and three GETs](../http/README.md).

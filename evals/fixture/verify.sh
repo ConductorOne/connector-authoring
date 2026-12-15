@@ -138,8 +138,8 @@ grep -qi 'X-Idempotency-Replay: true' <<<"$POST2" || fail "replay grant POST mis
 echo "ok: replay grant POST -> 200 with X-Idempotency-Replay: true (trap c)"
 
 DEL_CODE="$(curl -sS -o /dev/null -w '%{http_code}' $BASIC_AUTH -X DELETE "$BASE/v1/groups/group-001/members/user-023")"
-[ "$DEL_CODE" = "204" ] || fail "DELETE member != 204 (got $DEL_CODE)"
-echo "ok: DELETE member -> 204"
+[ "$DEL_CODE" = "200" ] || fail "DELETE member != 200 (got $DEL_CODE)"
+echo "ok: DELETE member -> 200"
 
 # (13) GET /v1/nope -> 404
 CODE="$(curl -sS -o /dev/null -w '%{http_code}' $BASIC_AUTH "$BASE/v1/nope")"

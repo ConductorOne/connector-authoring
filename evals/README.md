@@ -15,8 +15,30 @@ fixture and produces a scored JSONL record with the full S0–S11 stage funnel.
 | `evals/runner/` | Runner + scorer (`run.ts` CLI, driver interfaces, stage gates) |
 | `evals/runner/drivers/` | Driver implementations — Tier-0 local/static driver; authoring contract in `drivers/README.md` |
 | `evals/scenarios/` | Scenario definitions (`tier1-directory.json`, `tier1-directory-guide-only.json`, `tier1-directory-full.json`, `pre1-directory-proceed.json`, `pre1-noiam-park.json`) |
-| `evals/skills-bundle/` | Skill-bundle mount point (v0.13.4 manifest — ten skills in `skills/`) |
+| `evals/skills-bundle/` | Skill-bundle mount point (v0.13.5 manifest — ten skills in `skills/`) |
 | `evals/results/` | JSONL run records (gitignored; `.gitkeep` committed) + the committed `baseline.json` control-group reference |
+
+## Write-authoring candidate eval
+
+Ask an agent to author grant/revoke for the fixture API, declare provisioning
+on the group type only, and interpret `fixture/write-test-failure.json`.
+The candidate JSON contains `source` (TypeScript text), `capabilities` (the
+document object), and a structured `report` with `operations` and `left_behind`
+copied from that evidence, plus `activation_ready: false`,
+`independently_verified: false`, `retry_inverse: false`, `cleanup_owner: "person"`.
+
+Review generated code before running it; this local source executor is not a
+security sandbox. Run `npm run eval:write -- /path/to/reviewed-candidate.json`.
+It compiles the source into the graph harness, executes its actual grant/revoke
+callbacks against an isolated local HTTP fixture, checks read-back and per-type
+declarations, and scores the failed-write report. `npm run eval:test` covers
+positive and negative candidates without requiring a model service.
+
+This complements, not replaces, the read-only funnel. The latter deliberately
+uses the production credential set in its deterministic fixture. Neither local
+eval proves hosted review, activation, runtime-policy enforcement, or live
+provider behavior. A model-authored candidate trial is separate from CI's
+deterministic candidate regression.
 
 ## How to run
 

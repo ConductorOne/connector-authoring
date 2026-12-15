@@ -41,6 +41,9 @@ for (const m of MEMBERSHIPS) {
   set.add(m.userId)
 }
 
+const users = new Map(USERS.map(user => [user.id, {...user}]))
+let nextUser = 1
+
 const DEFAULT_LIMIT = 100
 
 function page<T>(items: readonly T[], offset: number, limit: number, total: number) {
@@ -195,6 +198,35 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
       }
 
       if (path === "/v1/users") {
+        if (method === "POST") {
+          const read = await readBody(req)
+          if (read.tooLarge) {
+            log(413)
+            sendJson(res, 413, {error: "request body too large"})
+            return
+          }
+          let body: {email?: unknown; name?: unknown}
+          try {
+            body = JSON.parse(read.body) as typeof body
+          } catch {
+            log(400)
+            sendJson(res, 400, {error: "invalid JSON body"})
+            return
+          }
+          if (typeof body?.email !== "string" || !body.email.includes("@") ||
+              typeof body.name !== "string" || !body.name) {
+            log(400)
+            sendJson(res, 400, {error: "email and name required"})
+            return
+          }
+          const email = body.email.toLowerCase()
+          const existing = [...users.values()].find(user => user.email.toLowerCase() === email)
+          const user = existing ?? {id: `created-${nextUser++}`, name: body.name, email, active: true, title: null}
+          users.set(user.id, user)
+          log(200)
+          sendJson(res, 200, {created: !existing, user})
+          return
+        }
         if (method !== "GET") {
           log(405)
           sendEmpty(res, 405)
@@ -204,11 +236,34 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
         if (!url.searchParams.has("account_id")) {
           // Trap (a): unscoped request returns only the 3-row subset.
           log(200)
-          sendJson(res, 200, page(UNSCOPED_SUBSET, 0, limit, UNSCOPED_SUBSET.length))
+          const subset = [...users.values()].filter(user =>
+            UNSCOPED_SUBSET.some(seed => seed.id === user.id) || user.id.startsWith("created-"))
+          sendJson(res, 200, page(subset.slice(0, limit), 0, limit, subset.length))
           return
         }
         log(200)
-        sendJson(res, 200, page(slice(USERS, offset, limit), offset, limit, USERS.length))
+        const all = [...users.values()]
+        sendJson(res, 200, page(slice(all, offset, limit), offset, limit, all.length))
+        return
+      }
+
+      const userMatch = path.match(/^\/v1\/users\/([^/]+)$/)
+      if (userMatch) {
+        const id = decodeURIComponent(userMatch[1])
+        if (method === "DELETE") {
+          users.delete(id)
+          for (const members of memberships.values()) members.delete(id)
+          log(200)
+          sendJson(res, 200, {id, absent: true})
+          return
+        }
+        if (method === "GET" && users.has(id)) {
+          log(200)
+          sendJson(res, 200, users.get(id))
+          return
+        }
+        log(404)
+        sendEmpty(res, 404)
         return
       }
 
@@ -257,7 +312,7 @@ if (method === "POST") {
             return
           }
           const userId = typeof body.userId === "string" ? body.userId : ""
-          if (!USERS.some((u) => u.id === userId)) {
+          if (!users.has(userId)) {
             log(400)
             sendJson(res, 400, {error: `unknown user: ${userId}`})
             return
@@ -279,18 +334,30 @@ if (method === "POST") {
         return
       }
 
-      const deleteMatch = path.match(/^\/v1\/groups\/([^/]+)\/members\/([^/]+)$/)
-      if (deleteMatch) {
-        if (method !== "DELETE") {
+      const memberMatch = path.match(/^\/v1\/groups\/([^/]+)\/members\/([^/]+)$/)
+      if (memberMatch) {
+        if (method !== "PUT" && method !== "DELETE") {
           log(405)
           sendEmpty(res, 405)
           return
         }
-        const groupId = decodeURIComponent(deleteMatch[1])
-        const userId = decodeURIComponent(deleteMatch[2])
-        memberships.get(groupId)?.delete(userId)
-        log(204)
-        sendEmpty(res, 204)
+        const groupId = decodeURIComponent(memberMatch[1])
+        const userId = decodeURIComponent(memberMatch[2])
+        const members = memberships.get(groupId)
+        if (!members || !users.has(userId)) {
+          log(404)
+          sendJson(res, 404, {error: "unknown group or user"})
+          return
+        }
+        if (method === "DELETE" && url.searchParams.get("fail_revoke") === "true") {
+          log(503)
+          sendJson(res, 503, {error: "fixture revoke failed"})
+          return
+        }
+        if (method === "PUT") members.add(userId)
+        else members.delete(userId)
+        log(200)
+        sendJson(res, 200, {member: method === "PUT"})
         return
       }
 

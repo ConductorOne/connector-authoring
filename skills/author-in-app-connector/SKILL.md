@@ -1,7 +1,7 @@
 ---
 name: author-in-app-connector
 description: Use when driving the full in-app connector authoring funnel end to end, from guide read through the human-activation handoff. Do not use when you are already mid-funnel and only need one stage's procedure - invoke the stage skill directly.
-version: 0.3.16
+version: 0.3.17
 ---
 
 # author-in-app-connector
@@ -63,6 +63,7 @@ the served guide abbreviates them (e.g. `get_authoring_guide` for
    `credentials: testing` and `final_validation: false` for sandbox development;
    extract `test_run_id`. STOP if empty. Follow deploy-and-activate's credential
    modes for accepted production-only development; never infer consent.
+   For declared writes, call `c1_connector_authoring_run_draft_write_test`.
    For a write test, when the person has named the user or group, or the testing
    account is not a throwaway, pass the binding `required_user_id` and/or
    `entitlement_resource_id` (plus `required_entitlement_ids` if specified).

@@ -1,7 +1,7 @@
 ---
 name: design-access-model
 description: Use when designing the access model (resource types, traits, entitlements, grants, provisioning scope) for a net-new provider before authoring connector source. Do not use when you are already mid-funnel or authoring source - invoke write-connector-source instead.
-version: 0.1.6
+version: 0.1.7
 ---
 
 # design-access-model
@@ -36,8 +36,13 @@ Stage equivalence: pre-1 access-model design belongs to SCOPE.
 | Condition (API surface) | Decision | Mandatory justification sentence |
 |---|---|---|
 | API exposes grant/revoke write ops (e.g. POST/DELETE membership endpoints) | provisionable (grant/revoke) | "because the API exposes the <op> write operation" |
-| API exposes user/group create/update/delete | provisionable (account provisioning) | "because the API exposes the <op> write operation" |
+| API exposes user account create/delete | provisionable (account creation/deletion on the user type only) | "because the API exposes the <op> write operation" |
 | API lacks the write op for the resource or membership | sync-only | "because the API lacks <the missing op>" |
+
+Custom connectors support four write handlers: grant, revoke, createAccount and
+account deletion (`resourceLifecycle.delete`). Prefer grant/revoke and create/delete pairs. A single direction
+can be activated untested; tasks for its missing inverse go to the app owner.
+Do not promise group creation, updates or other write capabilities.
 
 ## Decision table (c) - base-url config vs literal
 
