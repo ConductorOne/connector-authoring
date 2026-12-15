@@ -1,7 +1,7 @@
 ---
 name: deploy-and-activate
 description: Use when creating the app, provisioning the connector, configuring credentials, deploying the instance, minting the approval, or verifying activation. Do not use when the task is source upload, building, or draft testing - use build-and-test.
-version: 0.3.16
+version: 0.3.17
 ---
 
 # deploy-and-activate
@@ -26,13 +26,13 @@ S11 = DEPLOY + HANDOFF, post-owner verification = VERIFY.
    STOP if empty.
 3. Configure the selected set per Credential sets and test sequence below.
    **In-app:** human entry only; the specialist has no credential-update tool.
-   **BYO/external:** when permitted, get then update the connector out-of-band
-   with `updateMask: "testing_config"` for sandbox or `"config"` for production.
+   **BYO/external:** when permitted, call `c1_connector_service_get`, then
+   `c1_connector_service_update` out-of-band with `updateMask: "testing_config"`
+   for sandbox or `"config"` for production; keys must match `config("field-name")` in `connector.ts`.
    Before opening a credential form, say in one sentence which field and why.
    Reuse valid sets. Reopen only when fresh draft-test evidence names an `AUTH_OR_SCOPE` failure,
    an auth failure is returned in this session via `status.lastError`, changed authentication requirements apply, or a stored value fails the field's own rules. Explain that evidence first.
-   GATE: every `config-schema.json` credential field present in the selected
-   `EnvConfig.configuration` map; an empty `stringValue` deletes a secret.
+   GATE: every `config-schema.json` credential field present in the selected `EnvConfig.configuration` map; an empty `stringValue` deletes a secret.
    Production readiness may lack credentials during testing-only development;
    it does not invalidate a testing set. Resolve `CODE_CONFIG_SURFACE_UNAVAILABLE`
    by rebuilding. Do not infer readiness from stale sync errors or absent history.
@@ -89,23 +89,23 @@ timestamps are exposed, and older connectors need no migration.
   decision. Never infer consent from chat or a historical passing test.
 
 Only if the person insists that production is their only option, explain that
-testing on production is **not recommended**, request production credentials
-if absent, and open `purpose: single_set_acceptance`. The person must tick the
-disclaimer in their own login session; chat assent and an agent API call are
-not recorded acceptance. The authoring page also offers **Review production
-testing** for people using an external agent. Sync-only acceptance covers read
-testing and has no write targets. Write acceptance additionally names the test
-user, entitlement, entitlement resource and disposable account email domain.
+testing on production is **not recommended**. Save missing production credentials
+first with `config_target: production`; end the turn and wait for `CREDENTIALS_ENTERED`.
+Re-read fresh state, then open `purpose: single_set_acceptance` as a separate decision.
+End that turn and wait for the person's confirmation action, not `CREDENTIALS_ENTERED`.
+The person must tick the disclaimer in their own login session; chat assent and an agent API call are not recorded acceptance, nor is a credential save.
+The authoring page also offers **Review production testing** for external agents.
+Sync-only acceptance covers read testing and has no write targets. Write acceptance
+additionally names the test user, entitlement, entitlement resource and disposable account email domain.
 Read-only acceptance never authorizes write tests. Replacing production
 credentials or adding/replacing testing credentials invalidates old acceptance.
 This is the hosted-agent workflow; the API retains existing production read-test
 behavior. Do not claim production read tests are server-refused without consent.
+Ordinary production final validation does not require development-testing consent.
 
-After presenting the trusted form, end the turn and wait for `CREDENTIALS_ENTERED`;
-rendering is not a save. Re-read fresh state and deduplicate by `config_target`
-and that set's timestamp, never the other configuration timestamp.
-For development reads and writes, follow build-and-test; explicitly select testing
-credentials because omitted `credentials` defaults to production at the API boundary.
+For credential saves, wait for `CREDENTIALS_ENTERED`, re-read fresh state and deduplicate by `config_target` and that set's timestamp; rendering is not a save.
+Explicitly select credentials for development reads per the six modes above; omitted `credentials` defaults to production.
+Write tests accept no credential selector: C1 chooses the set. Follow build-and-test for development reads and writes.
 
 ### Production final validation
 

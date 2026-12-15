@@ -16,7 +16,7 @@ const execFileAsync = promisify(execFile)
 const RUN = "evals/runner/run.ts"
 const BUNDLE = "evals/skills-bundle/bundle.json"
 const SKILLS = ["author-in-app-connector", "read-authoring-contract", "write-connector-source", "build-and-test", "deploy-and-activate", "design-access-model", "source-openapi-spec", "verify-connector-output", "update-and-rollback", "diagnose-authoring-failure"]
-const VERSION = "0.13.2"
+const VERSION = "0.13.3"
 
 test("credential guidance preserves server-derived modes and human-only production consent", () => {
   const deploy = readFileSync("skills/deploy-and-activate/SKILL.md", "utf8").replace(/\s+/g, " ")
@@ -36,7 +36,15 @@ test("credential guidance preserves server-derived modes and human-only producti
     "`config_target: testing` (the default)",
     "The same testing set supports read and write tests",
     "Only if the person insists that production is their only option",
-    "chat assent and an agent API call are not recorded acceptance",
+    "first with `config_target: production`; end the turn and wait for `CREDENTIALS_ENTERED`",
+    "Re-read fresh state, then open `purpose: single_set_acceptance` as a separate decision",
+    "wait for the person's confirmation action, not `CREDENTIALS_ENTERED`",
+    "chat assent and an agent API call are not recorded acceptance, nor is a credential save",
+    "Ordinary production final validation does not require development-testing consent",
+    "Explicitly select credentials for development reads per the six modes above",
+    "Write tests accept no credential selector: C1 chooses the set",
+    "`c1_connector_service_get`, then `c1_connector_service_update`",
+    "keys must match `config(\"field-name\")` in `connector.ts`",
     "Read-only acceptance never authorizes write tests",
     "Replacing production credentials or adding/replacing testing credentials invalidates old acceptance",
     "Do not claim production read tests are server-refused without consent",

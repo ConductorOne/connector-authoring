@@ -1,5 +1,5 @@
 {
-  "version": "0.13.2",
+  "version": "0.13.3",
   "skills": [
     {
       "name": "author-in-app-connector",
@@ -27,9 +27,9 @@
     },
     {
       "name": "deploy-and-activate",
-      "version": "0.3.16",
+      "version": "0.3.17",
       "path": "../../skills/deploy-and-activate/SKILL.md",
-      "sha256": "720aac1b095b842a9b73a6d793d9fb12822facd8db9dad96c768b9bfb6ab03c3"
+      "sha256": "d579209d29d7c65163bf369aed0735263841c4f7724081b0d714fa645bd88d12"
     },
     {
       "name": "design-access-model",

@@ -2,6 +2,16 @@
 
 This directory is the skill-bundle mount point for the eval harness.
 
+## v0.13.3 - credential-save and consent boundaries
+
+`deploy-and-activate` advances to `0.3.17`: save missing production credentials
+and wait for `CREDENTIALS_ENTERED` before opening the separate production-testing
+decision; acceptance waits for the person's confirmation instead. Ordinary
+production final validation needs no development-testing consent. Explicit
+credential selection is for development reads; C1 selects write-test credentials.
+Restore the external get/update tool names and source configuration-key mapping.
+Contract regressions and bundle/scenario pins advance together.
+
 ## v0.13.2 - catch up merged C1 credential and write-test guidance
 
 Import the merged C1 guide, composed stage-map rules, hosted prompt guardrails
@@ -355,7 +365,7 @@ names a skill and a `path` relative to this directory pointing into
 `skills/` (the canonical home). Drivers mount per the manifest -
 the manifest indirection is the contract, not a directory copy. The scenario
 file selects the bundle via `skillBundle.mode` (`full`) and pins
-`skillBundle.version` (`0.13.2`); the runner records both in every run record.
+`skillBundle.version` (`0.13.3`); the runner records both in every run record.
 
 ## Content-pin gate and updates
 
