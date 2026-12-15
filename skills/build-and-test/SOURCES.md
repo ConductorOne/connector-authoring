@@ -22,6 +22,9 @@ Hosted writes wait for completion notifications; direct API callers use the same
 bounded evidence-query protocol as reads, stopping at COMPLETE, EXPIRED or the
 pending bound without redispatching an outstanding write. Write reporting is
 consolidated after target selection, separate from read-verdict gating.
+Read-test reruns are distinct from write uncertainty: timeout, expiry or ambiguous
+writes require provider-state verification before another write test. Leftovers
+require an explicit human verification/decision ask, not an assumed cleanup plan.
 
 ## Eval wiring
 

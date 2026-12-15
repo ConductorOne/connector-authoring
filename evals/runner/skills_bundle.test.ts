@@ -16,7 +16,7 @@ const execFileAsync = promisify(execFile)
 const RUN = "evals/runner/run.ts"
 const BUNDLE = "evals/skills-bundle/bundle.json"
 const SKILLS = ["author-in-app-connector", "read-authoring-contract", "write-connector-source", "build-and-test", "deploy-and-activate", "design-access-model", "source-openapi-spec", "verify-connector-output", "update-and-rollback", "diagnose-authoring-failure"]
-const VERSION = "0.13.6"
+const VERSION = "0.13.7"
 
 test("credential guidance preserves server-derived modes and human-only production consent", () => {
   const deploy = readFileSync("skills/deploy-and-activate/SKILL.md", "utf8").replace(/\s+/g, " ")
@@ -71,9 +71,11 @@ test("development, write evidence and production final validation remain separat
     "each operation's status, reason, read-back outcome and `left_behind`",
     "not independent verification of vendor state",
     "never promise later automatic removal",
-    "`credentials: production`, `final_validation: true`",
+    "deploy-and-activate's production final-validation gate",
     "After source changes, build a new revision",
   ]) assert.ok(build.includes(rule), `missing test boundary: ${rule}`)
+  const deploy = readFileSync("skills/deploy-and-activate/SKILL.md", "utf8").replace(/\s+/g, " ")
+  assert.ok(deploy.includes("`credentials: production` and `final_validation: true`"))
   const orchestrator = readFileSync("skills/author-in-app-connector/SKILL.md", "utf8").replace(/\s+/g, " ")
   assert.ok(orchestrator.includes("c1_connector_authoring_run_draft_write_test"))
   assert.ok(orchestrator.includes("pass the binding `required_user_id`"))
@@ -97,12 +99,36 @@ test("write-test guidance binds safe provider targets and reports untested opera
     "direct API callers query the full evidence key until `state=COMPLETE` or `EXPIRED`",
     "within the same 5-10s/~10-poll bound",
     "At the bound, report pending; never redispatch an outstanding write test",
-    "Stop on EXPIRED, not as a passing result",
+    "A write timeout, expiry or ambiguous result may mean the provider changed",
   ]) assert.ok(file.includes(literal), `missing write-test rule: ${literal}`)
   assert.ok(!file.includes("do not poll or redispatch"))
   assert.equal(file.match(/each operation's status, reason, read-back outcome and `left_behind`/g)?.length, 1)
   const verify = readFileSync("skills/verify-connector-output/SKILL.md", "utf8")
   assert.ok(verify.includes("Please spot-check in C1:"))
+})
+
+test("write uncertainty requires provider verification and a human leftover decision", () => {
+  const build = readFileSync("skills/build-and-test/SKILL.md", "utf8").replace(/\s+/g, " ")
+  for (const rule of [
+    "read tests may be rerun from the test step",
+    "Agents initiate/retry read tests",
+    "ask for provider-state verification before any new write test",
+    "Do not rerun a write test or its inverse to find out what happened; verify provider state first",
+    "Ask the person or vendor admin to verify each leftover and say what they want done",
+    "keeping or resetting only in a confirmed-disposable sandbox",
+  ]) assert.ok(build.includes(rule), `missing outcome handoff: ${rule}`)
+  assert.ok(!build.includes("a failed test re-runs"))
+  const expired = readFileSync("skills/build-and-test/SKILL.md", "utf8").split("\n")
+    .find(line => line.startsWith("| `state=EXPIRED`"))!
+  assert.ok(expired.includes("Read tests may be rerun"))
+  assert.ok(expired.includes("For writes, stop and report the uncertainty"))
+  const diagnose = readFileSync("skills/diagnose-authoring-failure/SKILL.md", "utf8")
+  assert.ok(diagnose.includes("only when C1 failed to return or record the result"))
+  assert.ok(diagnose.includes("not merely because a leftover exists"))
+  for (const name of ["http-membership", "http-accounts"]) {
+    const example = readFileSync(`examples/${name}/README.md`, "utf8")
+    assert.ok(example.includes("verify every leftover and say what they want done"))
+  }
 })
 
 function readBundle(): {version: string; skills: {name: string; version: string; path: string; sha256: string}[]} {

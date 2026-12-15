@@ -1,7 +1,7 @@
 ---
 name: diagnose-authoring-failure
 description: Use when a build, draft test, activation, or production sync fails and you need the symptom-to-cause-to-fix route. Do not use when the connector is healthy and you are verifying sync output - use verify-connector-output; do not use when updating or rolling back a healthy live connector - use update-and-rollback.
-version: 0.1.13
+version: 0.1.14
 ---
 
 # diagnose-authoring-failure
@@ -85,7 +85,7 @@ Use returned fields, not inferred internal checks:
 | Returned evidence | What it establishes |
 |---|---|
 | `result`, `error`, `error_kind` | Durable PASS/FAIL and the reported failure category; route `AUTH_OR_SCOPE` to credentials/scope checks. |
-| `state` | Evidence lifecycle; `EXPIRED` requires a fresh test, not minting. |
+| `state` | `EXPIRED`: read tests may be rerun; never mint on expired evidence. For writes, stop and verify provider state before any new write test. |
 | `execution_leg.stats`, `execution_leg.resource_types_reached`, `execution_leg.truncated_reason`, `execution_leg.run_duration` | Executed scope, aggregate activity, reachability and sampling limits when returned, not individual rows. |
 | `shape_summary` and coverage | Counts/type shapes and projection coverage, not IDs or resolved principals. |
 | `transport_judge_verdict`, `transport_judge_diagnostics` | Decision and its returned basis, origin, class and operation. |
@@ -118,6 +118,7 @@ and configuration-change refusals need the supported runtime/configuration repai
 not blind retries. An infrastructure error kind names platform failure, not a
 vendor defect; retain its diagnostics. Never automatically retry a failed inverse
 or promise later cleanup. Tell the person exactly what remains to remove.
+For write-test outcome gaps, contact ConductorOne only when C1 failed to return or record the result, not merely because a leftover exists.
 
 ## Where logs live
 

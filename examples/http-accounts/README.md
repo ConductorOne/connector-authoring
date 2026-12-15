@@ -72,8 +72,8 @@ Expect the new ID to appear in the user listing, then disappear. The paired
 test deletes only by the ID returned for a new account, never by guessing from
 the login. If creation times out, returns no usable ID or reports a duplicate,
 inspect the provider before retrying. Never delete a pre-existing account.
-Review both statuses, reasons, read-backs and `left_behind` even on PASS. If a
-test account remains, have the operator verify its identity and remove it.
+Review both statuses, reasons, read-backs and `left_behind` even on PASS.
+Ask the person or vendor admin to verify every leftover and say what they want done before continuing.
 Production final validation and owner approval are separate steps.
 
 `npm run eval:test` executes these handlers against the local HTTP fixture,
