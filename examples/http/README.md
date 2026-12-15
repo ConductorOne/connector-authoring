@@ -93,9 +93,9 @@ The first three companion files plus `connector.ts` are build-required.
 The two frozen files are optional for build but required for a draft-test
 PASS and activation. They do not turn this fixture into a live test service:
 testing requires an API implementing this contract and configured credentials,
-with non-empty records covering every declared projection. Activation also
-requires `accepted` or `owner_judgment_required` alongside matching PASS evidence;
-the latter is not model-judged and leaves the decision to the OWNER.
+with non-empty records covering every declared projection. Follow the
+[testing and production walkthrough](../testing-and-production.md) for development
+reads, production final validation and owner approval.
 
 This example is read-only. It declares sync surfaces and emits membership
 entitlements and grants, but it does not implement grant or revoke operations.

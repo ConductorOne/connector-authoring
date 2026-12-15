@@ -13,4 +13,5 @@ This example has zero reviewed operations and no `openapi.json` or
 a local typecheck is not a draft test. See [`../http`](../http) for the frozen
 read-operation contract and the HTTP PASS path, or
 [`../oauth-client-credentials`](../oauth-client-credentials) for a one-base-URL
-OAuth skeleton. Neither compile-time example supplies a live vendor service.
+OAuth skeleton. Neither supplies a live vendor service. See the [examples index](../README.md)
+for credential and validation walkthroughs.

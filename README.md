@@ -50,24 +50,9 @@ use direct `fetch` calls or hand-written pagination loops in authored code.
 
 ## Examples
 
-- [`examples/static`](./examples/static) is a neutral, configuration-free sync
-  example backed by hardcoded data. It demonstrates local resource,
-  entitlement, and grant mappings without transport, authentication, or
-  pagination.
-- [`examples/http`](./examples/http) is a fictional Directory API
-  example. It demonstrates public and secret config, basic authentication,
-  transport registration, offset pagination, nodes, slots, users, groups, a
-  membership entitlement, and grants. See its
-  [documented response contract](./examples/http/README.md).
-- [`examples/oauth-client-credentials`](./examples/oauth-client-credentials)
-  demonstrates one base-URL input with derived OAuth token URL and audience,
-  retaining a bare config reference for serve-time host derivation.
-
-The examples' local checks do not call a live service. The HTTP and OAuth
-READMEs state each example's validation boundary.
-Examples serve hosted and BYO authors; fetch examples and declarations together
-at the exact runtime-compatible release tag, or a reviewed commit. Never assume
-a current-main example is compatible with an older hosted runtime.
+Start with the [examples index](./examples/README.md) to choose a connector
+pattern and follow the credential walkthrough for your environment. Local
+typechecks do not run a hosted test or contact a provider.
 
 ## Agent skills
 
