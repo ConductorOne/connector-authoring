@@ -78,9 +78,9 @@ cannot establish per-record resolution or ID stability.
 
 Upload all six companion files. Four are build-required; the frozen spec and
 reviewed operations are additionally required for draft-test PASS. The target
-API must implement the contract above with at least one user. Activation needs
-matching PASS evidence and `accepted` or `owner_judgment_required`; the latter
-is not model-judged. Only the human OWNER activates.
+API must implement the contract above with at least one user. This connector
+is sync-only. Follow the [testing and production walkthrough](../testing-and-production.md)
+for development reads, production final validation and owner approval.
 
 ## Validation boundary
 
